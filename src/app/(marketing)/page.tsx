@@ -6,7 +6,6 @@ import { Features } from '@/components/landing/features'
 import { FinalCta } from '@/components/landing/final-cta'
 import { FollowUp } from '@/components/landing/follow-up'
 import { Footer } from '@/components/landing/footer'
-import { Founder } from '@/components/landing/founder'
 import { FunnelPreview } from '@/components/landing/funnel-preview'
 import { Goals } from '@/components/landing/goals'
 import { Hero } from '@/components/landing/hero'
@@ -46,7 +45,6 @@ export default async function Home({
         <Goals />
         <Features />
         <Audience />
-        <Founder />
         <Pricing />
         <Faq />
         <FinalCta />

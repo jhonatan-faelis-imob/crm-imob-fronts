@@ -1,16 +1,6 @@
 // Toda a copy da landing page. Os textos dos mockups ficam nos próprios componentes
 // e os preços/usuários dos planos em plans.ts.
 
-export type Testimonial = {
-  ativo: boolean
-  texto: string
-  nome: string
-  cidade: string
-  imobiliaria: string
-  /** Caminho em public/ (ex.: '/depoimentos/nome.jpg') */
-  foto?: string
-}
-
 export const SEO = {
   title: 'Smart CRM — CRM imobiliário que não deixa você perder cliente por falta de follow-up',
   description:
@@ -158,24 +148,6 @@ export const AUDIENCE = {
     },
   ],
 }
-
-export const FOUNDER = {
-  eyebrow: 'Quem está por trás',
-  title: 'Feito por quem vende imóvel todo dia.',
-  quote:
-    '“Eu criei o Smart CRM porque via cliente bom se perder do mesmo jeito: no meio do WhatsApp, entre uma visita e outra. Ele foi feito para a rotina de quem está no plantão, não para empresa genérica.”',
-  initials: 'JF',
-  name: 'Jhonatan Faelis',
-  role: 'Corretor de imóveis (CRECI 49877-J) e fundador do Smart CRM',
-  /** Coloque a foto em public/ e informe o caminho (ex.: '/fundador.jpg') */
-  photo: null as string | null,
-}
-
-/** Só aparecem os depoimentos com ativo: true (até 2). Use apenas depoimentos reais. */
-export const TESTIMONIALS: Testimonial[] = [
-  { ativo: false, texto: '', nome: '', cidade: '', imobiliaria: '' },
-  { ativo: false, texto: '', nome: '', cidade: '', imobiliaria: '' },
-]
 
 export const PRICING = {
   eyebrow: 'Planos e preços',
