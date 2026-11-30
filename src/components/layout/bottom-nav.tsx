@@ -143,7 +143,17 @@ export function BottomNav() {
         ))}
       </BottomSheet>
 
-      <BottomSheet open={activeSheet === 'menu'} onClose={closeSheet} title="Navegação">
+      <BottomSheet
+        open={activeSheet === 'menu'}
+        onClose={closeSheet}
+        title="Navegação"
+        brand={
+          <Link href="/dashboard" onClick={closeSheet} className="absolute left-6 top-1 flex h-8 items-center">
+            {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático de public/ */}
+            <img src="/logo-simbolo.svg" alt="Smart CRM" width={24} height={24} className="h-6 w-6" />
+          </Link>
+        }
+      >
         <p className="px-0.5 pb-2 text-xs text-muted-foreground">Navegação</p>
         {menuNavItems.map((item) => (
           <button
@@ -240,11 +250,13 @@ function BottomSheet({
   open,
   onClose,
   title,
+  brand,
   children,
 }: {
   open: boolean
   onClose: () => void
   title: string
+  brand?: React.ReactNode
   children: React.ReactNode
 }) {
   return (
@@ -260,6 +272,7 @@ function BottomSheet({
           >
             <XIcon size={18} />
           </SheetPrimitive.Close>
+          {brand}
           {children}
         </SheetPrimitive.Popup>
       </SheetPrimitive.Portal>

@@ -49,8 +49,9 @@ export function LegalDocument({ doc, current }: { doc: LegalDocumentData; curren
     <>
       <header className="border-b-[0.5px] border-line bg-paper">
         <div className="mx-auto flex h-14 max-w-[1040px] items-center justify-between gap-4 px-4">
-          <Link href="/" className="text-[17px] font-semibold text-brand">
-            Smart <span className="text-brand">CRM</span>
+          <Link href="/">
+            {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático de public/ */}
+            <img src="/logo-completa.svg" alt="Smart CRM" width={110} height={28} className="h-7 w-auto" />
           </Link>
           <Link href="/dashboard" className="text-[13px] text-muted-foreground hover:text-brand">
             Voltar ao sistema

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="80 47 1336 1336" role="img" aria-label="Smart CRM">
+  <defs>
+    <linearGradient id="smartcrm-grad-1" gradientUnits="userSpaceOnUse" x1="247" y1="919" x2="169" y2="613">
+      <stop offset="0" stop-color="#c10837"/>
+      <stop offset="0.2" stop-color="#cf0d3c"/>
+      <stop offset="0.4" stop-color="#df1343"/>
+      <stop offset="0.6" stop-color="#ec1b4a"/>
+      <stop offset="0.8" stop-color="#f6224e"/>
+      <stop offset="1" stop-color="#fc2851"/>
+    </linearGradient>
+    <linearGradient id="smartcrm-grad-2" gradientUnits="userSpaceOnUse" x1="688" y1="1135" x2="41" y2="800">
+      <stop offset="0" stop-color="#e6144b"/>
+      <stop offset="0.2" stop-color="#f01d4e"/>
+      <stop offset="0.4" stop-color="#f82a55"/>
+      <stop offset="0.6" stop-color="#fc3b5f"/>
+      <stop offset="0.8" stop-color="#fc4c6a"/>
+      <stop offset="1" stop-color="#f95a74"/>
+    </linearGradient>
+    <linearGradient id="smartcrm-grad-3" gradientUnits="userSpaceOnUse" x1="570" y1="655" x2="325" y2="311">
+      <stop offset="0" stop-color="#f21d4d"/>
+      <stop offset="0.2" stop-color="#f72752"/>
+      <stop offset="0.4" stop-color="#fb3158"/>
+      <stop offset="0.6" stop-color="#fc3a5e"/>
+      <stop offset="0.8" stop-color="#fc4263"/>
+      <stop offset="1" stop-color="#fb4767"/>
+    </linearGradient>
+    <linearGradient id="smartcrm-grad-4" gradientUnits="userSpaceOnUse" x1="1248" y1="509" x2="1328" y2="819">
+      <stop offset="0" stop-color="#c10737"/>
+      <stop offset="0.2" stop-color="#ce0c3c"/>
+      <stop offset="0.4" stop-color="#de1343"/>
+      <stop offset="0.6" stop-color="#ec1b49"/>
+      <stop offset="0.8" stop-color="#f6224e"/>
+      <stop offset="1" stop-color="#fc2851"/>
+    </linearGradient>
+    <linearGradient id="smartcrm-grad-5" gradientUnits="userSpaceOnUse" x1="808" y1="295" x2="1455" y2="631">
+      <stop offset="0" stop-color="#e6144b"/>
+      <stop offset="0.2" stop-color="#f01d4e"/>
+      <stop offset="0.4" stop-color="#f82a55"/>
+      <stop offset="0.6" stop-color="#fc3b5f"/>
+      <stop offset="0.8" stop-color="#fc4c6a"/>
+      <stop offset="1" stop-color="#f95a74"/>
+    </linearGradient>
+    <linearGradient id="smartcrm-grad-6" gradientUnits="userSpaceOnUse" x1="925" y1="774" x2="1172" y2="1120">
+      <stop offset="0" stop-color="#f11d4d"/>
+      <stop offset="0.2" stop-color="#f72752"/>
+      <stop offset="0.4" stop-color="#fb3158"/>
+      <stop offset="0.6" stop-color="#fc3a5e"/>
+      <stop offset="0.8" stop-color="#fc4263"/>
+      <stop offset="1" stop-color="#fb4767"/>
+    </linearGradient>
+  </defs>
+  <g id="smartcrm-peca-esquerda">
+    <path fill="url(#smartcrm-grad-1)" d="M80 560 L352 815 L352 902 C202 905 80 800 80 665 Z"/>
+    <path fill="url(#smartcrm-grad-2)" d="M80 640 C80 785 202 902 352 902 C400 902 443 892 485 867 L748 715 L748 1033 L480 1188 C440 1210 398 1220 352 1220 C202 1220 80 1100 80 955 Z"/>
+    <path fill="url(#smartcrm-grad-3)" d="M751 80 C776 121 790 166 790 215 C790 315 737 407 660 452 L400 602 C371 619 352 641 352 673 L352 822 C202 822 80 705 80 560 C80 498 117 446 175 413 Z"/>
+  </g>
+  <g id="smartcrm-peca-direita">
+    <path fill="url(#smartcrm-grad-4)" d="M1416 870 L1144 615 L1144 528 C1294 525 1416 630 1416 765 Z"/>
+    <path fill="url(#smartcrm-grad-5)" d="M1416 790 C1416 645 1294 528 1144 528 C1096 528 1053 538 1011 563 L748 715 L748 397 L1016 242 C1056 220 1098 210 1144 210 C1294 210 1416 330 1416 475 Z"/>
+    <path fill="url(#smartcrm-grad-6)" d="M745 1350 C720 1309 706 1264 706 1215 C706 1115 759 1023 836 978 L1096 828 C1125 811 1144 789 1144 757 L1144 608 C1294 608 1416 725 1416 870 C1416 932 1379 984 1321 1017 Z"/>
+  </g>
+</svg>

@@ -47,7 +47,7 @@ export function InstallPWA() {
           gap: '12px',
         }}
       >
-        <img src="/icons/icon-72x72.png" alt="Smart CRM" style={{ width: 40, height: 40, borderRadius: 8 }} />
+        <img src="/icons/icon-192.png" alt="Smart CRM" style={{ width: 40, height: 40, borderRadius: 8 }} />
         <div style={{ flex: 1, minWidth: 0 }}>
           <p style={{ fontSize: 13, fontWeight: 700, color: '#222222', marginBottom: 2 }}>
             Instalar Smart CRM

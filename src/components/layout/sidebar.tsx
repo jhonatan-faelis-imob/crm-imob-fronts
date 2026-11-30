@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import {
-  Home,
   LayoutDashboard,
   CalendarCheck,
   Users,
@@ -114,8 +113,10 @@ export function Sidebar() {
   return (
     <aside className="hidden h-screen w-[240px] shrink-0 flex-col border-r-[0.5px] border-line bg-paper lg:flex">
       <div className="flex h-16 items-center gap-2 px-6">
-        <Home className="h-5 w-5 text-brand" strokeWidth={2.5} />
-        <span className="text-[20px] font-semibold text-brand">Smart CRM</span>
+        <Link href="/dashboard">
+          {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático de public/ */}
+          <img src="/logo-completa.svg" alt="Smart CRM" width={110} height={28} className="h-7 w-auto" />
+        </Link>
       </div>
 
       <nav className="flex-1 space-y-1 px-3 py-2">

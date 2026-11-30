@@ -128,7 +128,8 @@ export default function CadastroPage() {
   return (
     <main className="flex min-h-screen flex-col bg-canvas lg:flex-row">
       <div className="hidden bg-brand p-12 text-paper lg:flex lg:w-1/2 lg:flex-col">
-        <span className="text-xl font-semibold">Smart CRM</span>
+        {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático de public/ */}
+        <img src="/logo-completa-branca.svg" alt="Smart CRM" width={141} height={36} className="h-9 w-auto self-start" />
 
         <div className="flex flex-1 flex-col items-start justify-center">
           <h1 className="max-w-md text-[32px] font-semibold leading-tight">
@@ -143,8 +144,9 @@ export default function CadastroPage() {
 
       <div className="flex flex-1 items-center justify-center p-4 sm:p-6 lg:w-1/2 lg:p-12">
         <div className="w-full max-w-sm rounded-[16px] border-[0.5px] border-line bg-paper p-8">
-          <div className="mb-8 text-center text-xl font-semibold text-brand lg:hidden">
-            CRM <span className="text-brand">Imob</span>
+          <div className="mb-8 flex justify-center lg:hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático de public/ */}
+            <img src="/logo-completa.svg" alt="Smart CRM" width={141} height={36} className="h-9 w-auto" />
           </div>
 
           <div className="flex items-center gap-2">

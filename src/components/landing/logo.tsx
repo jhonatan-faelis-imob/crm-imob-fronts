@@ -1,15 +1,11 @@
 import Link from 'next/link'
-import { House } from 'lucide-react'
 
 export function Logo({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
+  const src = tone === 'light' ? '/logo-completa-branca.svg' : '/logo-completa.svg'
   return (
-    <Link href="/" className="inline-flex items-center gap-2.5" aria-label="Smart CRM, página inicial">
-      <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-signal">
-        <House className="h-5 w-5 text-paper" strokeWidth={2.25} aria-hidden="true" />
-      </span>
-      <span className={`text-[18px] font-extrabold tracking-[-0.02em] ${tone === 'light' ? 'text-paper' : 'text-ink'}`}>
-        Smart CRM
-      </span>
+    <Link href="/" className="inline-flex items-center" aria-label="Smart CRM, página inicial">
+      {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático de public/ */}
+      <img src={src} alt="Smart CRM" width={126} height={32} className="h-8 w-auto" />
     </Link>
   )
 }

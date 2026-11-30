@@ -242,6 +242,8 @@ export function PublicPropertyView({ share }: { share: PublicPropertyShare }) {
         <footer className="space-y-1.5 px-1 pt-4 text-center text-[13px] leading-relaxed text-muted-foreground">
           <p>Valores e condições sujeitos a alteração e confirmação. Imagens meramente ilustrativas.</p>
           <p>
+            {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático de public/ */}
+            <img src="/logo-simbolo.svg" alt="" width={20} height={20} className="mr-1.5 inline-block h-5 w-5 align-middle" aria-hidden="true" />
             Apresentação enviada por {share.broker?.name ?? 'seu corretor'} · {share.organization.name}
           </p>
           <p>
