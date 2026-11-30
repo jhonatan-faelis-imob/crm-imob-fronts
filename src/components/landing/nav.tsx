@@ -9,10 +9,6 @@ import { ButtonLink, Container } from './ui'
 export function Nav() {
   return (
     <header className="lp-nav sticky top-0 z-50 border-b border-ink-line">
-      {/* Marca d'água: atrás do conteúdo, cortada pela borda. A máscara pinta o SVG com a cor do texto */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-[1] overflow-hidden text-paper">
-        <span className="lp-watermark absolute -right-14 -top-5 h-[220px] w-[220px] bg-current opacity-[0.06] md:-right-24 md:-top-10 md:h-[420px] md:w-[420px]" />
-      </div>
       <Container className="flex h-[72px] items-center justify-between gap-6">
         <Logo />
         <nav aria-label="Seções" className="hidden md:block">

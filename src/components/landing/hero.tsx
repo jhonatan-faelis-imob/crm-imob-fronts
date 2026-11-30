@@ -6,7 +6,17 @@ import { ButtonLink, Container } from './ui'
 
 export function Hero() {
   return (
-    <section data-hero className="bg-ink pb-20 pt-16 text-paper md:pb-28 md:pt-24">
+    <section data-hero className="relative isolate overflow-hidden bg-ink pb-20 pt-16 text-paper md:pb-28 md:pt-24">
+      {/* Marca d'água: elemento de marca atrás do conteúdo, cortado pela borda direita */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático de public/ */}
+      <img
+        src="/logo-simbolo.svg"
+        alt=""
+        aria-hidden="true"
+        width={520}
+        height={520}
+        className="pointer-events-none absolute -bottom-10 -right-20 -z-10 h-[260px] w-[260px] max-w-none opacity-[0.07] md:bottom-auto md:-right-72 md:top-1/2 md:h-[520px] md:w-[520px] md:-translate-y-1/2 md:opacity-10 lg:-right-52 lg:opacity-[0.15]"
+      />
       <Container className="text-center">
         <p
           data-hero-seq

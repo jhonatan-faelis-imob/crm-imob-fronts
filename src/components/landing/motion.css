@@ -24,7 +24,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  z-index: -2;
+  z-index: -1;
   pointer-events: none;
 }
 [data-landing] .lp-nav::before {
@@ -42,12 +42,6 @@
 }
 [data-landing] .lp-nav[data-scrolled]::after {
   opacity: 1;
-}
-
-/* Marca d'água da nav */
-[data-landing] .lp-watermark {
-  -webkit-mask: url('/logo-simbolo-mono.svg') center / contain no-repeat;
-  mask: url('/logo-simbolo-mono.svg') center / contain no-repeat;
 }
 
 /* Sublinhado dos links da nav */
