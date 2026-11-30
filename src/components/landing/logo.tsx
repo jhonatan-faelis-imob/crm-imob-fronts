@@ -4,10 +4,10 @@ import { House } from 'lucide-react'
 export function Logo({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
   return (
     <Link href="/" className="inline-flex items-center gap-2.5" aria-label="Smart CRM, página inicial">
-      <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#FF385C]">
+      <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-signal">
         <House className="h-5 w-5 text-paper" strokeWidth={2.25} aria-hidden="true" />
       </span>
-      <span className={`text-[18px] font-extrabold tracking-[-0.02em] ${tone === 'light' ? 'text-paper' : 'text-[#1C1B1A]'}`}>
+      <span className={`text-[18px] font-extrabold tracking-[-0.02em] ${tone === 'light' ? 'text-paper' : 'text-ink'}`}>
         Smart CRM
       </span>
     </Link>

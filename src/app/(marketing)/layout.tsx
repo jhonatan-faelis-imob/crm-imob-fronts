@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans } from 'next/font/google'
 import { NavScrollState } from '@/components/landing/nav-scroll-state'
 import { RevealObserver } from '@/components/landing/reveal-observer'
 import '@/components/landing/motion.css'
+import { SEO } from '@/lib/landing/copy'
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -10,9 +11,7 @@ const jakarta = Plus_Jakarta_Sans({
   display: 'swap',
 })
 
-const title = 'Smart CRM — CRM imobiliário com IA para lançamento e revenda'
-const description =
-  'Funil, follow-up, tarefas e metas num só lugar, com uma IA que pontua cada lead e mostra em quem investir seu tempo hoje. Feito para corretores e equipes de lançamento e revenda.'
+const { title, description } = SEO
 
 export const metadata: Metadata = {
   title,
@@ -38,6 +37,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   userScalable: true,
+  // Necessário para env(safe-area-inset-bottom) na barra fixa do celular
+  viewportFit: 'cover',
 }
 
 // Liga as animações antes do primeiro paint (sem JS a classe nunca entra e nada fica escondido)
@@ -47,7 +48,7 @@ const NOSCRIPT_STYLE =
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div data-landing className={`${jakarta.className} min-h-screen bg-paper text-[#1C1B1A] antialiased`}>
+    <div data-landing className={`${jakarta.className} min-h-screen bg-paper text-ink antialiased`}>
       <script dangerouslySetInnerHTML={{ __html: MOTION_READY_SCRIPT }} />
       <noscript dangerouslySetInnerHTML={{ __html: NOSCRIPT_STYLE }} />
       <NavScrollState />

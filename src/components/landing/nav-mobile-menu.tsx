@@ -3,7 +3,9 @@
 import Link from 'next/link'
 import { Menu, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { NAV } from '@/lib/landing/copy'
 import { LINKS, SECTION_LINKS } from '@/lib/landing/links'
+import { SignupLink } from './signup-link'
 
 export function NavMobileMenu() {
   const [open, setOpen] = useState(false)
@@ -34,7 +36,7 @@ export function NavMobileMenu() {
       <div
         id="landing-mobile-menu"
         hidden={!open}
-        className="absolute inset-x-0 top-[72px] border-b border-paper/10 bg-[#121212] px-6 pb-6 pt-2"
+        className="absolute inset-x-0 top-[72px] border-b border-paper/10 bg-ink px-6 pb-6 pt-2"
       >
         <nav aria-label="Seções no celular">
           <ul className="flex flex-col">
@@ -52,19 +54,18 @@ export function NavMobileMenu() {
           </ul>
         </nav>
         <div className="mt-5 flex flex-col gap-3">
-          <Link
-            href={LINKS.signup}
+          <SignupLink
             onClick={close}
-            className="flex min-h-12 items-center justify-center rounded-[12px] bg-[#E31C5F] text-[15px] font-semibold text-paper hover:bg-[#C8104A]"
+            className="flex min-h-12 items-center justify-center rounded-[12px] bg-paper text-[15px] font-semibold text-brand hover:bg-canvas"
           >
-            Teste grátis
-          </Link>
+            {NAV.cta}
+          </SignupLink>
           <Link
             href={LINKS.login}
             onClick={close}
-            className="flex min-h-12 items-center justify-center rounded-[12px] border border-[#4A4A4A] text-[15px] font-semibold text-paper"
+            className="flex min-h-12 items-center justify-center rounded-[12px] border border-ink-line text-[15px] font-semibold text-paper"
           >
-            Entrar
+            {NAV.login}
           </Link>
         </div>
       </div>
