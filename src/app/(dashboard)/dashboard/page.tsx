@@ -227,7 +227,7 @@ export default function DashboardPage() {
       ? `${dashboard.overdueTasks} tarefa${dashboard.overdueTasks > 1 ? 's' : ''} vencida${dashboard.overdueTasks > 1 ? 's' : ''}`
       : null,
     taskSummary && taskSummary.overdue > 0
-      ? `Você tem ${taskSummary.overdue} tarefa${taskSummary.overdue > 1 ? 's' : ''} pessoal${taskSummary.overdue > 1 ? 'is' : ''} vencida${taskSummary.overdue > 1 ? 's' : ''}`
+      ? `Você tem ${taskSummary.overdue} tarefa${taskSummary.overdue > 1 ? 's' : ''} pesso${taskSummary.overdue > 1 ? 'ais' : 'al'} vencida${taskSummary.overdue > 1 ? 's' : ''}`
       : null,
   ].filter((alert): alert is string => alert !== null)
 
