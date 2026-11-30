@@ -35,7 +35,7 @@ const COLUMNS: KanbanColumn[] = [
   },
 ]
 
-// Entrada dos cards no hero (ms): começam depois do mockup e seguem coluna por coluna, 70ms entre eles
+// Entrada dos cards (ms): começam depois do mockup e seguem coluna por coluna, 70ms entre eles
 const CARDS_START = 1100
 const CARDS_STEP = 70
 const LAST_CARD_DELAY = CARDS_START + (COLUMNS.flatMap((column) => column.cards).length - 1) * CARDS_STEP
@@ -51,24 +51,24 @@ export function KanbanMockup() {
       <figcaption className="sr-only">
         Exemplo da tela de funil de vendas do Smart CRM em Kanban, com o VGV de cada etapa e o score de IA de cada lead.
       </figcaption>
-      <div className="flex items-center gap-3 bg-[#EAE7E3] px-4 py-3">
+      <div className="flex items-center gap-3 bg-line px-4 py-3">
         <div className="flex gap-1.5" aria-hidden="true">
-          <span className="h-3 w-3 rounded-full bg-[#D6D1CB]" />
-          <span className="h-3 w-3 rounded-full bg-[#D6D1CB]" />
-          <span className="h-3 w-3 rounded-full bg-[#D6D1CB]" />
+          <span className="h-3 w-3 rounded-full bg-line-strong" />
+          <span className="h-3 w-3 rounded-full bg-line-strong" />
+          <span className="h-3 w-3 rounded-full bg-line-strong" />
         </div>
-        <div className="mx-auto w-full max-w-[360px] truncate rounded-[8px] bg-paper px-3 py-1 text-center text-[12px] text-[#57534E]">
-          app.crmimob.com.br/leads
+        <div className="mx-auto w-full max-w-[360px] truncate rounded-[8px] bg-paper px-3 py-1 text-center text-[12px] text-muted-foreground">
+          smartcrm.digital/leads
         </div>
         <div className="w-[42px]" aria-hidden="true" />
       </div>
       <div className="flex">
-        <ul className="hidden w-[180px] shrink-0 space-y-1 border-r border-[#E6E2DD] p-3 md:block">
+        <ul className="hidden w-[180px] shrink-0 space-y-1 border-r border-line p-3 md:block">
           {SIDEBAR.map((item) => (
             <li
               key={item}
               className={`rounded-[10px] px-3 py-2 text-[13px] ${
-                item === 'Leads' ? 'bg-[#FFF0F3] font-semibold text-[#C8104A]' : 'font-medium text-[#57534E]'
+                item === 'Leads' ? 'bg-brand font-semibold text-paper' : 'font-medium text-muted-foreground'
               }`}
             >
               {item}
@@ -76,17 +76,17 @@ export function KanbanMockup() {
           ))}
         </ul>
         <div className="min-w-0 flex-1 p-4 sm:p-5">
-          <p className="text-[14px] font-bold text-[#1C1B1A]">
-            Funil de vendas <span className="font-medium text-[#57534E]">· Equipe Lançamentos · Novembro</span>
+          <p className="text-[14px] font-bold text-ink">
+            Funil de vendas <span className="font-medium text-muted-foreground">· Equipe Lançamentos · Novembro</span>
           </p>
           {/* O Kanban rola na horizontal dentro do card em telas estreitas */}
           <div className="mt-4 overflow-x-auto pb-2" tabIndex={0} aria-label="Colunas do funil">
             <div className="flex gap-3">
               {COLUMNS.map((column, columnIndex) => (
-                <div key={column.title} className="w-[210px] shrink-0 rounded-[14px] bg-[#EFECE8] p-2.5">
+                <div key={column.title} className="w-[210px] shrink-0 rounded-[14px] bg-canvas p-2.5">
                   <div className="flex items-baseline justify-between gap-2 px-1 pb-2">
-                    <span className="text-[13px] font-bold text-[#1C1B1A]">{column.title}</span>
-                    <span className="text-[11px] font-semibold text-[#57534E]">VGV {column.vgv}</span>
+                    <span className="text-[13px] font-bold text-ink">{column.title}</span>
+                    <span className="text-[11px] font-semibold text-muted-foreground">VGV {column.vgv}</span>
                   </div>
                   <div className="space-y-2">
                     {column.cards.map((card, cardIndex) => {
@@ -97,14 +97,14 @@ export function KanbanMockup() {
                         data-hero-seq
                         style={motionVars({ d: delay, ring: card.highlight ? RING_DELAY : undefined })}
                         className={`rounded-[10px] bg-paper p-3 ${
-                          card.highlight ? 'lp-ring border-2 border-[#FF385C]' : 'border border-[#E6E2DD]'
+                          card.highlight ? 'lp-ring border-2 border-signal' : 'border border-line'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="truncate text-[13px] font-semibold text-[#1C1B1A]">{card.name}</span>
+                          <span className="truncate text-[13px] font-semibold text-ink">{card.name}</span>
                           <ScoreBadge score={card.score} delay={delay + 150} />
                         </div>
-                        <p className="mt-1 text-[12px] text-[#57534E]">{card.detail}</p>
+                        <p className="mt-1 text-[12px] text-muted-foreground">{card.detail}</p>
                       </div>
                       )
                     })}

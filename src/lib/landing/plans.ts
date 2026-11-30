@@ -26,8 +26,6 @@ export const PLAN_FEATURES = [
   'Hierarquia completa',
 ]
 
-export const PLAN_CTA = { label: 'Começar teste', href: 'signup' } as const
-
 export const PLANS: Plan[] = [
   {
     id: 'corretor',
@@ -49,7 +47,7 @@ export const PLANS: Plan[] = [
     includedUsers: 5,
     extraUserPrice: EXTRA_USER_PRICE,
     usersLabel: '5 usuários inclusos',
-    extraLabel: 'R$ 30 por usuário adicional',
+    extraLabel: '+ R$ 30 por usuário adicional',
     extras: [],
     featured: true,
   },
@@ -61,18 +59,11 @@ export const PLANS: Plan[] = [
     includedUsers: 20,
     extraUserPrice: EXTRA_USER_PRICE,
     usersLabel: '20 usuários inclusos',
-    extraLabel: 'R$ 30 por usuário adicional',
+    extraLabel: '+ R$ 30 por usuário adicional',
     extras: ['Implantação acompanhada'],
     featured: false,
   },
 ]
-
-// Preço base + (usuários − inclusos) × adicional, nunca abaixo do preço base
-export function planMonthlyTotal(plan: Plan, users: number) {
-  if (plan.extraUserPrice === null) return plan.price
-  const extra = Math.max(0, Math.floor(users) - plan.includedUsers)
-  return plan.price + extra * plan.extraUserPrice
-}
 
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 

@@ -1,5 +1,4 @@
 import { PwaRedirect } from '@/components/PwaRedirect'
-import { About } from '@/components/landing/about'
 import { Ai } from '@/components/landing/ai'
 import { Audience } from '@/components/landing/audience'
 import { Faq } from '@/components/landing/faq'
@@ -7,11 +6,15 @@ import { Features } from '@/components/landing/features'
 import { FinalCta } from '@/components/landing/final-cta'
 import { FollowUp } from '@/components/landing/follow-up'
 import { Footer } from '@/components/landing/footer'
+import { Founder } from '@/components/landing/founder'
+import { FunnelPreview } from '@/components/landing/funnel-preview'
 import { Goals } from '@/components/landing/goals'
 import { Hero } from '@/components/landing/hero'
+import { Leaks } from '@/components/landing/leaks'
+import { MobileCtaBar } from '@/components/landing/mobile-cta-bar'
 import { Nav } from '@/components/landing/nav'
+import { Pain } from '@/components/landing/pain'
 import { Pricing } from '@/components/landing/pricing'
-import { Stats } from '@/components/landing/stats'
 import { faqJsonLd } from '@/lib/landing/faq'
 
 export default async function Home({
@@ -35,18 +38,21 @@ export default async function Home({
       <Nav />
       <main>
         <Hero />
-        <About />
+        <Pain />
+        <FunnelPreview />
+        <Leaks />
         <Ai />
         <FollowUp />
         <Goals />
         <Features />
-        <Stats />
         <Audience />
+        <Founder />
         <Pricing />
         <Faq />
         <FinalCta />
       </main>
       <Footer />
+      <MobileCtaBar />
     </>
   )
 }
