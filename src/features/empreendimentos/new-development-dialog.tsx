@@ -7,6 +7,7 @@ import {
   FormProvider,
   useForm,
   useFormContext,
+  useWatch,
   type DefaultValues,
   type FieldPath,
 } from 'react-hook-form'
@@ -21,7 +22,8 @@ import {
 } from '@/components/ui/dialog'
 import type { Property } from '@/types'
 import { DEVELOPMENT_STATUS_META, DEVELOPMENT_STATUSES, type DevelopmentStatus } from './constants'
-import { FieldGrid, FormField, inputClassName } from './property-form/field'
+import { MissingFieldsHint } from '@/components/missing-fields-hint'
+import { FieldGrid, FormField, RequiredLegend, inputClassName } from './property-form/field'
 import { MaskedInput } from './property-form/masked-input'
 import { PropertyCodeField } from './property-form/property-code-field'
 import { codeErrorFrom } from './property-code'
@@ -355,7 +357,13 @@ export function NewDevelopmentDialog({
     resolver: zodResolver(developmentFormSchema),
     defaultValues: development ? developmentToFormValues(development) : defaultValues,
   })
-  const { handleSubmit, trigger, reset } = form
+  const { handleSubmit, trigger, reset, control } = form
+  // Só nome e cidade impedem salvar (os únicos com asterisco); rótulos da tela, atualizados a cada tecla
+  const [title, city] = useWatch({ control, name: ['general.title', 'general.city'] })
+  const missingLabels = [
+    ...(title?.trim() ? [] : ['nome do empreendimento']),
+    ...(city?.trim() ? [] : ['cidade']),
+  ]
 
   function closeAndReset() {
     onOpenChange(false)
@@ -411,6 +419,9 @@ export function NewDevelopmentDialog({
             <DialogDescription>
               {isEditing ? 'Atualize os dados do empreendimento.' : 'Cadastre um novo empreendimento no portfólio.'}
             </DialogDescription>
+            <div className="mt-1.5">
+              <RequiredLegend portal={false} />
+            </div>
           </div>
 
           <div className="-mx-4 flex gap-1 overflow-x-auto px-4 sm:-mx-6 sm:px-6">
@@ -442,7 +453,16 @@ export function NewDevelopmentDialog({
           </form>
         </FormProvider>
 
-        <DialogFooter className="mx-0 mb-0 shrink-0 flex-row justify-between gap-2 rounded-b-2xl border-t-[0.5px] border-line bg-paper p-4 sm:p-6">
+        {missingLabels.length > 0 && (
+          <div className="shrink-0 border-t-[0.5px] border-line bg-paper px-4 pt-3 text-right sm:px-6">
+            <MissingFieldsHint labels={missingLabels} />
+          </div>
+        )}
+        <DialogFooter
+          className={`mx-0 mb-0 shrink-0 flex-row justify-between gap-2 rounded-b-2xl border-line bg-paper p-4 sm:p-6 ${
+            missingLabels.length > 0 ? 'pt-2 sm:pt-3' : 'border-t-[0.5px]'
+          }`}
+        >
           <button
             type="button"
             onClick={() => goToTab(activeTab - 1)}
@@ -464,7 +484,7 @@ export function NewDevelopmentDialog({
             <button
               type="button"
               onClick={handleSubmit(onSubmit, onInvalid)}
-              disabled={isSaving}
+              disabled={isSaving || missingLabels.length > 0}
               className="rounded-[8px] bg-brand px-4 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-ink disabled:cursor-not-allowed disabled:opacity-70"
             >
               {isSaving ? 'Salvando...' : 'Salvar empreendimento'}

@@ -29,4 +29,17 @@ export const reportsService = {
     const { data } = await api.get('/reports/sales-by-income-bracket', { params: { startDate, endDate } })
     return data
   },
+  /** Interações registradas e taxa de contato do período (datas AAAA-MM-DD, inclusive) */
+  getContactActivity: async (startDate: string, endDate: string): Promise<ContactActivity> => {
+    const { data } = await api.get<ContactActivity>('/reports/contact-activity', { params: { startDate, endDate } })
+    return data
+  },
+}
+
+export interface ContactActivity {
+  interactions: number
+  activeLeads: number
+  contactedLeads: number
+  /** Percentual com uma casa decimal */
+  contactRate: number
 }

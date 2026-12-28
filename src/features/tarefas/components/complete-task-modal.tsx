@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/dialog'
 import type { Task, TaskType } from '@/types'
 import { TASK_TYPE_META, TASK_TYPES } from '../constants'
+import { NonBusinessDayWarning } from '@/components/non-business-day-warning'
 
 export interface CompleteTaskData {
   notes: string
@@ -175,6 +176,7 @@ function CompleteTaskForm({
                   />
                 </div>
               </div>
+              <NonBusinessDayWarning date={nextDate} className="-mt-2" />
             </div>
           </div>
         </div>

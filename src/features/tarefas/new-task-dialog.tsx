@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import type { Task, TaskPriority, TaskType } from '@/types'
 import { leadMatchesSearch } from '@/features/leads/lead-search'
 import { PRIORITY_META, TASK_PRIORITIES, TASK_TYPE_META, TASK_TYPES } from './constants'
+import { NonBusinessDayWarning } from '@/components/non-business-day-warning'
 
 // Telefones e e-mail opcionais: entram na busca do seletor (mesma regra da tela de Leads)
 export interface TaskLeadOption {
@@ -228,6 +229,7 @@ function NewTaskFormBody({
   })
 
   const hasNextTask = useWatch({ control, name: 'hasNextTask' })
+  const dueDay = useWatch({ control, name: 'date' })
 
   return (
     <>
@@ -299,6 +301,7 @@ function NewTaskFormBody({
             {errors.time && <p className={errorClassName}>{errors.time.message}</p>}
           </div>
         </div>
+        <NonBusinessDayWarning date={dueDay} className="-mt-2" />
 
         <div>
           <label htmlFor="new-task-description" className={labelClassName}>

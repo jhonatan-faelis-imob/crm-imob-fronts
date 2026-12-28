@@ -4,6 +4,7 @@ import { toLocalISODate } from '@/lib/date'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { BrokerRankingTable } from '@/features/relatorios/broker-ranking-table'
+import { ContactActivityCards } from '@/features/relatorios/contact-activity-cards'
 import { IncomeDistributionChart } from '@/features/relatorios/income-distribution-chart'
 import { LeadsBySourceChart } from '@/features/relatorios/leads-by-source-chart'
 import { PeriodSelector } from '@/features/relatorios/period-selector'
@@ -66,6 +67,11 @@ export default function RelatoriosPage() {
       ])
       return buildPeriodSummary(current, previous)
     },
+  })
+
+  const { data: contactActivity, isLoading: isContactLoading } = useQuery({
+    queryKey: ['reports-contact-activity', startDate, endDate],
+    queryFn: () => reportsService.getContactActivity(startDate, endDate),
   })
 
   const { data: vgvEvolution, isLoading: isVgvLoading } = useQuery({
@@ -150,6 +156,8 @@ export default function RelatoriosPage() {
       </div>
 
       <SummaryCards summary={summary} isLoading={isSummaryLoading} />
+
+      <ContactActivityCards data={contactActivity} isLoading={isContactLoading} />
 
       <VgvEvolutionChart
         data={vgvEvolution ?? []}

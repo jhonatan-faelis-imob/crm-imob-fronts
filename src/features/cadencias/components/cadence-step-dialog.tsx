@@ -10,7 +10,8 @@ import { toast } from '@/components/ui/toast'
 import { PRIORITY_META, TASK_PRIORITIES, TASK_TYPES, TASK_TYPE_META } from '@/features/tarefas/constants'
 import { cadencesService } from '@/services/cadences.service'
 import type { CadenceStage, CadenceStep, TaskPriority, TaskType } from '@/types'
-import { MAX_STEP_TITLE_LENGTH, previewDueDate } from '../constants'
+import { NonBusinessDayWarning } from '@/components/non-business-day-warning'
+import { MAX_STEP_TITLE_LENGTH, previewDueDate, previewDueDay } from '../constants'
 import { invalidateCadenceQueries } from '../invalidate-cadence-queries'
 
 const stepSchema = z.object({
@@ -175,11 +176,13 @@ export function CadenceStepDialog({
             {errors.description && <p className={errorClassName}>{errors.description.message}</p>}
           </div>
 
-          <p className="rounded-[12px] bg-canvas p-3 text-sm text-muted-foreground">
+          <div className="rounded-[12px] bg-canvas p-3 text-sm text-muted-foreground">
             {canPreview
               ? `Se o lead entrar hoje, a tarefa vence em ${previewDueDate({ offsetDays, dueTime, skipWeekends })}.`
               : 'Preencha os dias e o horário para ver quando a tarefa vence.'}
-          </p>
+            {/* Só aviso: o cálculo automático não muda (pular fins de semana continua por passo) */}
+            {canPreview && <NonBusinessDayWarning date={previewDueDay({ offsetDays, skipWeekends })} />}
+          </div>
 
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <button

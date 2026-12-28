@@ -12,9 +12,22 @@ import { TASK_TYPE_META } from '@/features/tarefas/constants'
 import type { MyDayItem, MyDayTask } from '@/types'
 import { POSTPONE_OPTIONS, formatTaskDate, postponedDate } from '../constants'
 import { ItemRibbon, ReasonChips } from './item-parts'
+import { mensagemDiaNaoUtil, rotuloCurtoDiaNaoUtil, verificarDiaNaoUtil } from '@/lib/feriados'
 
 const actionClassName =
   'inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[8px] border-[0.5px] border-line px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-canvas sm:flex-none'
+
+
+// Opção rápida que cai em fim de semana ou feriado: avisa ao lado, sem impedir (plantão existe)
+function NonBusinessDayHint({ date }: { date: Date }) {
+  const result = verificarDiaNaoUtil(date)
+  if (!result) return null
+  return (
+    <span title={mensagemDiaNaoUtil(result)} className="ml-auto pl-2 text-[11px] font-medium text-warning">
+      {rotuloCurtoDiaNaoUtil(result)}
+    </span>
+  )
+}
 
 export function TaskItemCard({
   item,
@@ -72,6 +85,7 @@ export function TaskItemCard({
                   onClick={() => onPostpone(postponedDate(task, option.days()))}
                 >
                   {option.label}
+                  <NonBusinessDayHint date={postponedDate(task, option.days())} />
                 </DropdownMenuItem>
               ))}
             </DropdownMenuContent>

@@ -35,6 +35,11 @@ interface ApiUser {
 }
 
 // useSearchParams pede um Suspense para a página continuar estática no build
+
+// A lista de cidades junta grafias que só mudam em maiúsculas ou espaços: o filtro compara do mesmo jeito
+function sameCity(city: string | null | undefined, selected: string) {
+  return (city ?? '').trim().toLocaleLowerCase('pt-BR') === selected.trim().toLocaleLowerCase('pt-BR')
+}
 export default function EmpreendimentosPage() {
   return (
     <Suspense fallback={<Skeleton className="h-64 rounded-[16px]" />}>
@@ -59,6 +64,12 @@ function EmpreendimentosContent() {
   const { data: propertiesData, isLoading } = useQuery<{ data: ApiProperty[] }>({
     queryKey: ['properties', { limit: '100' }],
     queryFn: () => propertiesService.findAll({ limit: '100' }),
+  })
+
+  // Cidades reais dos imóveis ativos; ['properties', ...] é invalidado ao cadastrar ou editar imóvel
+  const { data: cities, isLoading: isCitiesLoading } = useQuery({
+    queryKey: ['properties', 'cities'],
+    queryFn: propertiesService.findCities,
   })
 
   const { data: brokers } = useQuery<ApiUser[]>({
@@ -199,7 +210,7 @@ function EmpreendimentosContent() {
 
   const filteredDevelopments = exactCodeFirst(developments.filter((development) => {
     const matchesSearch = matchesText(development)
-    const matchesCity = filters.city === 'todas' || development.city === filters.city
+    const matchesCity = filters.city === 'todas' || sameCity(development.city, filters.city)
     const matchesStatus = filters.status === 'todos' || development.status === filters.status
     const priceRange = PRICE_RANGE_OPTIONS.find((range) => range.id === filters.priceRangeId)
     const startingPrice = development.startingPrice ?? 0
@@ -214,7 +225,7 @@ function EmpreendimentosContent() {
 
   const filteredProperties = exactCodeFirst(resaleProperties.filter((property) => {
     const matchesSearch = matchesText(property)
-    const matchesCity = filters.city === 'todas' || property.city === filters.city
+    const matchesCity = filters.city === 'todas' || sameCity(property.city, filters.city)
     const matchesStatus = filters.status === 'todos' || property.status === filters.status
     const matchesBedrooms =
       filters.bedrooms === 'todos' || (property.bedrooms ?? 0) >= Number(filters.bedrooms)
@@ -281,6 +292,8 @@ function EmpreendimentosContent() {
         onChange={setFilters}
         viewMode={viewMode}
         onViewModeChange={setViewMode}
+        cities={cities ?? []}
+        citiesLoading={isCitiesLoading}
       />
 
       {isLoading ? (

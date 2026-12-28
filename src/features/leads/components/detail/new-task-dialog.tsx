@@ -1,7 +1,7 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import {
   Dialog,
@@ -12,6 +12,7 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog'
 import type { Task, TaskPriority, TaskType } from '@/types'
+import { NonBusinessDayWarning } from '@/components/non-business-day-warning'
 
 const TASK_TYPE_META: Record<TaskType, string> = {
   ligacao: 'Ligação',
@@ -85,11 +86,13 @@ function TaskFormBody({
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors },
   } = useForm<NewTaskFormValues>({
     resolver: zodResolver(newTaskSchema),
     defaultValues: initialValues,
   })
+  const dueDate = useWatch({ control, name: 'dueDate' })
 
   return (
     <>
@@ -149,6 +152,7 @@ function TaskFormBody({
           </label>
           <input id="task-due" type="datetime-local" className={inputClassName} {...register('dueDate')} />
           {errors.dueDate && <p className={errorClassName}>{errors.dueDate.message}</p>}
+          <NonBusinessDayWarning date={dueDate} />
         </div>
       </form>
 

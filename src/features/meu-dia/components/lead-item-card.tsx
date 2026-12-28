@@ -20,6 +20,7 @@ import { telUrl } from '@/lib/whatsapp'
 import type { LeadUrgency, MyDayItem, MyDayLead, MyDayTask } from '@/types'
 import { RETURN_OPTIONS, formatTaskDate, isDueByToday, returnDate } from '../constants'
 import { ItemRibbon, ReasonChips } from './item-parts'
+import { mensagemDiaNaoUtil, rotuloCurtoDiaNaoUtil, verificarDiaNaoUtil } from '@/lib/feriados'
 
 const actionClassName =
   'inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-[8px] border-[0.5px] border-line text-sm font-medium text-muted-foreground transition-colors hover:bg-canvas sm:px-3'
@@ -29,6 +30,18 @@ function lastContactLabel(lead: MyDayLead, days: number | null) {
   if (!lead.lastContactAt || days === null) return 'Nunca contatado'
   if (days === 0) return 'Último contato hoje'
   return `Último contato há ${days} ${days === 1 ? 'dia' : 'dias'}`
+}
+
+
+// Opção rápida que cai em fim de semana ou feriado: avisa ao lado, sem impedir (plantão existe)
+function NonBusinessDayHint({ date }: { date: Date }) {
+  const result = verificarDiaNaoUtil(date)
+  if (!result) return null
+  return (
+    <span title={mensagemDiaNaoUtil(result)} className="ml-auto pl-2 text-[11px] font-medium text-warning">
+      {rotuloCurtoDiaNaoUtil(result)}
+    </span>
+  )
 }
 
 export function LeadItemCard({
@@ -153,6 +166,7 @@ export function LeadItemCard({
                     onClick={() => onScheduleReturn(returnDate(option))}
                   >
                     {option.label}
+                    <NonBusinessDayHint date={returnDate(option)} />
                   </DropdownMenuItem>
                 ))}
                 <DropdownMenuItem className={menuItemClassName} onClick={onPickReturnDate}>

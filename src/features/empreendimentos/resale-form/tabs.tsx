@@ -154,7 +154,7 @@ export function TabAddress() {
   return (
     <div className="space-y-6">
       <FieldGrid>
-        <FormField label="CEP" htmlFor="prop-cep" error={cepError ?? undefined}>
+        <FormField label="CEP" htmlFor="prop-cep" portal error={cepError ?? undefined}>
           <div className="flex gap-2">
             <Controller
               control={control}
@@ -201,7 +201,7 @@ export function TabAddress() {
           <input id="prop-complement" maxLength={100} className={inputClassName} {...register('complement')} />
         </FormField>
 
-        <FormField label="Bairro" htmlFor="prop-neighborhood" required={requireNeighborhood}>
+        <FormField label="Bairro" htmlFor="prop-neighborhood" required={requireNeighborhood} portal>
           <input id="prop-neighborhood" className={inputClassName} {...register('neighborhood')} />
           {requireNeighborhood && <p className="mt-1 text-xs text-muted-foreground">O CEP não trouxe o bairro: preencha.</p>}
         </FormField>
@@ -210,7 +210,7 @@ export function TabAddress() {
           <input id="prop-city" className={inputClassName} {...register('city')} />
         </FormField>
 
-        <FormField label="UF" htmlFor="prop-state" error={errors.state?.message}>
+        <FormField label="UF" htmlFor="prop-state" portal error={errors.state?.message}>
           <input
             id="prop-state"
             maxLength={2}
@@ -258,18 +258,18 @@ export function TabFeatures({ config, type }: { config: PortalConfig | undefined
       {!type && <p className="rounded-[12px] bg-canvas p-3 text-sm text-muted-foreground">Escolha o tipo na aba Básico para ver os campos certos.</p>}
       <FieldGrid>
         {isLot ? (
-          <FormField label="Área total (m²)" htmlFor="prop-lotAreaM2">
+          <FormField label="Área total (m²)" htmlFor="prop-lotAreaM2" portal>
             <input id="prop-lotAreaM2" inputMode="decimal" className={inputClassName} {...register('lotAreaM2')} />
           </FormField>
         ) : (
-          <FormField label="Área útil (m²)" htmlFor="prop-areaM2">
+          <FormField label="Área útil (m²)" htmlFor="prop-areaM2" portal>
             <input id="prop-areaM2" inputMode="decimal" className={inputClassName} {...register('areaM2')} />
           </FormField>
         )}
 
         {showBedrooms && (
           <>
-            <FormField label="Quartos" htmlFor="prop-bedrooms" required={type?.bedrooms === 'required'}>
+            <FormField label="Quartos" htmlFor="prop-bedrooms" portal={type?.bedrooms === 'required'}>
               <input
                 id="prop-bedrooms"
                 type="number"
@@ -287,7 +287,7 @@ export function TabFeatures({ config, type }: { config: PortalConfig | undefined
         )}
 
         {showBathrooms && (
-          <FormField label="Banheiros" htmlFor="prop-bathrooms" required={type?.bathrooms === 'required'}>
+          <FormField label="Banheiros" htmlFor="prop-bathrooms" portal={type?.bathrooms === 'required'}>
             <input id="prop-bathrooms" type="number" min="0" inputMode="numeric" className={inputClassName} {...register('bathrooms')} />
           </FormField>
         )}
@@ -398,7 +398,7 @@ export function TabPortal({
 
   return (
     <div className="space-y-6">
-      <FormField label="Descrição" htmlFor="prop-description" error={errors.description?.message} fullWidth>
+      <FormField label="Descrição" htmlFor="prop-description" portal error={errors.description?.message} fullWidth>
         <textarea
           id="prop-description"
           rows={8}

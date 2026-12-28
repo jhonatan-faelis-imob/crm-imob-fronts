@@ -63,7 +63,6 @@ export const PROPERTY_TYPE_META: Record<PropertyType, string> = {
   outro: 'Outro',
 }
 
-export const CITIES = ['São Paulo', 'Rio de Janeiro', 'Campinas', 'Santos', 'Guarulhos']
 
 export const PRICE_RANGE_OPTIONS: { id: string; label: string; min?: number; max?: number }[] = [
   { id: 'todas', label: 'Todas as faixas' },

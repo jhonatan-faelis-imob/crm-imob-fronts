@@ -14,12 +14,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { MissingFieldsHint } from '@/components/missing-fields-hint'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useDebouncedValue } from '@/lib/use-debounced-value'
 import { propertiesService } from '@/services/properties.service'
 import type { Property } from '@/types'
 import type { PortalReadinessDraft, PortalReadinessKey } from './portal/types'
 import { codeErrorFrom } from './property-code'
+import { RequiredLegend } from './property-form/field'
 import { findPortalType, usePortalConfig } from './portal/use-portal-config'
 import {
   FIELD_TAB,
@@ -30,6 +32,7 @@ import {
   resaleDefaultValues,
   resaleFormSchema,
   resaleFormToDto,
+  resaleMissingFields,
   resaleReadinessDraft,
   resaleSaveBlocker,
   type ResaleFieldName,
@@ -79,15 +82,16 @@ function ResaleForm({
     meta: { silent: true },
   })
 
-  // Pendências por aba: erros de formato (zod) + itens do checklist que faltam
-  const pendingTabs = new Set<number>()
+  // Pontinho vermelho só onde algo impede salvar: obrigatório vazio, formato inválido (zod) e, com "Publicar nos
+  // portais" ligado, o checklist. Desligado, o que falta para os portais não marca a aba (é só o ícone no campo)
+  const missingFields = resaleMissingFields(values)
+  const pendingTabs = new Set<number>(missingFields.map((item) => item.tab))
   for (const issue of resaleFormSchema.safeParse(values).error?.issues ?? []) {
     const field = issue.path[0]
     if (typeof field === 'string' && field in FIELD_TAB) pendingTabs.add(FIELD_TAB[field as ResaleFieldName])
   }
-  for (const item of readiness?.items ?? []) {
-    if (item.ok === false) pendingTabs.add(READINESS_TAB[item.key])
-  }
+  const portalMissing = values.publishToPortals ? (readiness?.items ?? []).filter((item) => item.ok === false) : []
+  for (const item of portalMissing) pendingTabs.add(READINESS_TAB[item.key])
 
   const blocker =
     resaleSaveBlocker(values) ??
@@ -95,6 +99,7 @@ function ResaleForm({
       ? { message: 'Complete o checklist ou desligue “Publicar nos portais”', tab: 3 }
       : null)
   const canSave = blocker === null && !isSubmitting
+  const showSaveHint = !isSubmitting && blocker !== null
 
   function goTo(key: PortalReadinessKey) {
     setActiveTab(READINESS_TAB[key])
@@ -155,7 +160,25 @@ function ResaleForm({
         </form>
       </FormProvider>
 
-      <DialogFooter className="mx-0 mb-0 shrink-0 flex-row items-center justify-between gap-2 rounded-b-2xl border-t-[0.5px] border-line bg-paper p-4 sm:justify-between sm:p-6">
+      {/* O que falta para salvar (rótulos da tela), atualizado a cada campo; some quando está tudo certo */}
+      {showSaveHint && (
+        <div className="shrink-0 border-t-[0.5px] border-line bg-paper px-4 pt-3 text-right sm:px-6">
+          <MissingFieldsHint labels={missingFields.map((item) => item.label)} />
+          {missingFields.length === 0 && (
+            <p role="status" className="text-xs text-muted-foreground">
+              {portalMissing.length > 0
+                ? `Para publicar nos portais, falta: ${portalMissing.map((item) => item.label.toLowerCase()).join(', ')}. Ou desligue “Publicar nos portais”.`
+                : blocker?.message}
+            </p>
+          )}
+        </div>
+      )}
+
+      <DialogFooter
+        className={`mx-0 mb-0 shrink-0 flex-row items-center justify-between gap-2 rounded-b-2xl border-line bg-paper p-4 sm:justify-between sm:p-6 ${
+          showSaveHint ? 'pt-2 sm:pt-3' : 'border-t-[0.5px]'
+        }`}
+      >
         <Button
           type="button"
           variant="ghost"
@@ -242,6 +265,7 @@ export function NewPropertyDialog({
           <DialogDescription>
             Só tipo, título, cidade e valor são obrigatórios. O resto prepara o anúncio para os portais.
           </DialogDescription>
+          <RequiredLegend />
         </DialogHeader>
         {open && (
           <ResaleForm

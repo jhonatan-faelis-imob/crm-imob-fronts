@@ -132,7 +132,21 @@ export function LeadDetailPage({ lead, apiLead }: { lead: Lead; apiLead: ApiLead
     staleTime: 5 * 60 * 1000,
     meta: { silent: true },
   })
-  const incomeMatchCount = incomeMatches?.length ?? 0
+  // Contagem sem o limite de 10 do income-match, mais quantos imóveis ficam fora por não ter faixa de renda
+  const { data: incomeCoverage } = useQuery({
+    queryKey: ['properties', 'income-coverage', lead.income],
+    queryFn: () => propertiesService.incomeCoverage(lead.income as number),
+    enabled: lead.income !== undefined,
+    meta: { silent: true },
+  })
+  // Percentuais do tooltip do imóvel de referência: sempre de simulation.config.ts, via API
+  const { data: simulationConfig } = useQuery({
+    queryKey: ['simulation-config'],
+    queryFn: simulationsService.getConfig,
+    staleTime: Infinity,
+    meta: { silent: true },
+  })
+  const incomeMatchCount = incomeCoverage?.matching ?? incomeMatches?.length ?? 0
   const suggestions = (incomeMatches ?? [])
     .map(mapApiPropertyToProperty)
     .filter((property) => !linkedIds.has(property.id))
@@ -380,8 +394,9 @@ export function LeadDetailPage({ lead, apiLead }: { lead: Lead; apiLead: ApiLead
           <FinancialCard
             lead={lead}
             matchCount={incomeMatchCount}
+            withoutIncomeRange={incomeCoverage?.withoutIncomeRange}
             referenceValue={(lead.income ?? 0) > 0 ? referenceSimulation?.maxPurchaseValue : undefined}
-            onViewLinkedProperties={() => setActiveTab('imoveis')}
+            simulationDefaults={simulationConfig?.defaults}
             onSimulate={() => setIsSimulatorOpen(true)}
           />
           <ResponsibleCard lead={lead} onTransfer={() => console.log('Transferir corretor', lead.id)} />

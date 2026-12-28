@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { addDays, parseLocalISODate, toLocalISODate } from '@/lib/date'
+import { NonBusinessDayWarning } from '@/components/non-business-day-warning'
 import { ResponsiveModal } from './responsive-modal'
 
 export function PickReturnDateDialog({
@@ -37,6 +38,7 @@ export function PickReturnDateDialog({
             onChange={(event) => setDay(event.target.value)}
             className="mt-1.5 w-full rounded-[12px] border-[1.5px] border-line bg-paper px-3 py-2.5 text-base text-brand outline-none transition-colors focus:border-brand"
           />
+          <NonBusinessDayWarning date={day} />
         </div>
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <button

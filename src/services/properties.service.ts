@@ -24,6 +24,18 @@ export const propertiesService = {
     const { data } = await api.patch(`/properties/${id}`, dto)
     return data
   },
+  /** Cidades distintas dos imóveis ativos, em ordem alfabética (filtro da tela de imóveis) */
+  findCities: async () => {
+    const { data } = await api.get<string[]>('/properties/cities')
+    return data
+  },
+  /** "Compatível com N imóveis pela renda" e quantos imóveis ativos ficam fora por não ter faixa de renda */
+  incomeCoverage: async (income: number) => {
+    const { data } = await api.get<{ matching: number; withoutIncomeRange: number }>(
+      `/properties/income-coverage/${income}`,
+    )
+    return data
+  },
   findByIncome: async (income: number) => {
     const { data } = await api.get(`/properties/income-match/${income}`)
     return data

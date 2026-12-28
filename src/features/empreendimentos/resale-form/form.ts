@@ -392,11 +392,19 @@ export function resaleFormToDto(values: ResaleFormValues, config: PortalConfig |
 }
 
 /** Mínimo do cadastro rápido: título (3+), tipo, cidade e valor > 0 (e bairro, se o CEP não trouxe) */
+/** Campos que impedem salvar (os únicos com asterisco), com o rótulo da tela e a aba */
+export function resaleMissingFields(values: ResaleFormValues): { label: string; tab: number }[] {
+  const missing: { label: string; tab: number }[] = []
+  if (values.propertyType === '') missing.push({ label: 'tipo', tab: 0 })
+  if (values.title.trim().length < 3) missing.push({ label: 'título (mínimo 3 letras)', tab: 0 })
+  if (!(parseCurrency(values.price) ?? 0)) missing.push({ label: 'valor', tab: 0 })
+  if (values.city.trim() === '') missing.push({ label: 'cidade', tab: 1 })
+  if (values.requireNeighborhood && values.neighborhood.trim() === '') missing.push({ label: 'bairro', tab: 1 })
+  return missing
+}
+
 export function resaleSaveBlocker(values: ResaleFormValues): { message: string; tab: number } | null {
-  if (values.propertyType === '') return { message: 'Escolha o tipo do imóvel', tab: 0 }
-  if (values.title.trim().length < 3) return { message: 'Informe um título com pelo menos 3 caracteres', tab: 0 }
-  if (!(parseCurrency(values.price) ?? 0)) return { message: 'Informe o valor do imóvel', tab: 0 }
-  if (values.city.trim() === '') return { message: 'Informe a cidade', tab: 1 }
-  if (values.requireNeighborhood && values.neighborhood.trim() === '') return { message: 'Informe o bairro', tab: 1 }
-  return null
+  const missing = resaleMissingFields(values)
+  if (missing.length === 0) return null
+  return { message: `Falta preencher: ${missing.map((item) => item.label).join(', ')}`, tab: missing[0].tab }
 }

@@ -1,8 +1,8 @@
 import { LayoutGrid, List, Search } from 'lucide-react'
 import type { PropertyKind } from '@/types'
+import { SearchableSelect } from '@/components/ui/searchable-select'
 import {
   BEDROOM_OPTIONS,
-  CITIES,
   DEVELOPMENT_STATUS_META,
   DEVELOPMENT_STATUSES,
   PARKING_OPTIONS,
@@ -43,8 +43,13 @@ export function FiltersBar({
   onChange,
   viewMode,
   onViewModeChange,
+  cities,
+  citiesLoading,
 }: {
   kind: PropertyKind
+  /** Cidades dos imóveis ativos da organização (GET /properties/cities) */
+  cities: string[]
+  citiesLoading?: boolean
   filters: PropertyFilters
   onChange: (filters: PropertyFilters) => void
   viewMode: ViewMode
@@ -63,18 +68,18 @@ export function FiltersBar({
         />
       </div>
 
-      <select
+      <SearchableSelect
+        ariaLabel="Cidade"
         value={filters.city}
-        onChange={(event) => onChange({ ...filters, city: event.target.value })}
-        className={selectClassName}
-      >
-        <option value="todas">Todas as cidades</option>
-        {CITIES.map((city) => (
-          <option key={city} value={city}>
-            {city}
-          </option>
-        ))}
-      </select>
+        onChange={(city) => onChange({ ...filters, city })}
+        fixedOptions={[{ value: 'todas', label: 'Todas as cidades' }]}
+        options={cities.map((city) => ({ value: city, label: city }))}
+        placeholder="Todas as cidades"
+        searchPlaceholder="Buscar cidade"
+        emptyText="Nenhuma cidade encontrada"
+        isLoading={citiesLoading}
+        className="sm:w-52"
+      />
 
       <select
         value={filters.status}

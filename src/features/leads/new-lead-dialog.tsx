@@ -23,6 +23,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog'
+import { MissingFieldsHint } from '@/components/missing-fields-hint'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import type { Lead } from '@/types'
 import { TabAddress } from './lead-form/tab-address'
@@ -30,6 +31,7 @@ import { TabBasicInfo, type BrokerOption } from './lead-form/tab-basic-info'
 import { TabExtraData } from './lead-form/tab-extra-data'
 import { TabPreponents } from './lead-form/tab-preponents'
 import { leadToFormValues } from './lead-form/from-lead'
+import { leadMissingLabels } from './lead-form/missing-labels'
 import { leadFormDefaultValues, leadFormSchema, type LeadFormValues } from './lead-form/schema'
 
 // Each tab key matches its top-level section in leadFormSchema
@@ -90,7 +92,10 @@ function LeadFormBody({
   // formState.errors only holds fields the user already changed, so a required field
   // that is still empty has to come from parsing the current values
   const values = useWatch({ control })
-  const invalidSections = new Set(leadFormSchema.safeParse(values).error?.issues.map((issue) => issue.path[0]))
+  const issues = leadFormSchema.safeParse(values).error?.issues ?? []
+  const invalidSections = new Set(issues.map((issue) => issue.path[0]))
+  // "Falta preencher: origem, tipo de atendimento" ao lado do Salvar desabilitado; some quando está tudo certo
+  const missingLabels = canSave || isSubmitting ? [] : leadMissingLabels(issues)
   const pendingTab = TABS.find((tab) => invalidSections.has(tab.key))
 
   let saveHint: string | undefined
@@ -146,7 +151,17 @@ function LeadFormBody({
         </form>
       </FormProvider>
 
-      <DialogFooter className="mx-0 mb-0 shrink-0 flex-row items-center justify-between gap-2 rounded-b-2xl border-t-[0.5px] border-line bg-paper p-4 sm:justify-between sm:p-6">
+      {missingLabels.length > 0 && (
+        <div className="shrink-0 border-t-[0.5px] border-line bg-paper px-4 pt-3 text-right sm:px-6">
+          <MissingFieldsHint labels={missingLabels} />
+        </div>
+      )}
+
+      <DialogFooter
+        className={`mx-0 mb-0 shrink-0 flex-row items-center justify-between gap-2 rounded-b-2xl border-line bg-paper p-4 sm:justify-between sm:p-6 ${
+          missingLabels.length > 0 ? 'pt-2 sm:pt-3' : 'border-t-[0.5px]'
+        }`}
+      >
         <Button
           type="button"
           variant="ghost"

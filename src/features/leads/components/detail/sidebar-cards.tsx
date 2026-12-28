@@ -1,5 +1,7 @@
-import { ArrowRight, Calculator, Calendar, Mail, MessageCircle, Sparkles } from 'lucide-react'
+import { Calculator, Calendar, Mail, MessageCircle, Sparkles } from 'lucide-react'
+import Link from 'next/link'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { InfoHint } from '@/components/ui/info-hint'
 import { formatCurrency, getInitials } from '@/lib/utils'
 import { whatsappUrl } from '@/lib/whatsapp'
 import type { Lead, Task, TaskType } from '@/types'
@@ -152,18 +154,27 @@ function FinancialRow({ label, value, strong }: { label: string; value: number |
   )
 }
 
+function pluralImoveis(amount: number) {
+  return `${amount} ${amount === 1 ? 'imóvel' : 'imóveis'}`
+}
+
 export function FinancialCard({
   lead,
   matchCount,
+  withoutIncomeRange,
   referenceValue,
-  onViewLinkedProperties,
+  simulationDefaults,
   onSimulate,
 }: {
   lead: Lead
+  /** Imóveis cuja faixa de renda ideal inclui a renda do lead (independe dos imóveis vinculados) */
   matchCount: number
+  /** Imóveis ativos sem faixa de renda: ficam fora da conta acima */
+  withoutIncomeRange?: number
   // Teto da simulação rápida com os dados do cadastro; undefined enquanto não há renda
   referenceValue?: number
-  onViewLinkedProperties: () => void
+  /** Percentuais de simulation.config.ts (GET /simulations/config); sem eles, o ícone não aparece */
+  simulationDefaults?: { commitmentPct: number; financingPct: number }
   onSimulate: () => void
 }) {
   return (
@@ -186,19 +197,33 @@ export function FinancialCard({
         <FinancialRow label="Valor de interesse" value={lead.interestValue} strong />
       </div>
       {referenceValue !== undefined && (
-        <p className="mt-3 rounded-[12px] bg-canvas px-3 py-2 text-xs text-muted-foreground">
-          Imóvel de referência: até <strong className="text-brand">{formatCurrency(referenceValue)}</strong>
-        </p>
+        <div className="mt-3 flex items-center gap-1 rounded-[12px] bg-canvas px-3 py-2 text-xs text-muted-foreground">
+          <span>
+            Imóvel de referência: até <strong className="text-brand">{formatCurrency(referenceValue)}</strong>
+          </span>
+          {simulationDefaults && (
+            <InfoHint label="Como o imóvel de referência é estimado">
+              Estimativa: parcela de até {simulationDefaults.commitmentPct}% da renda, financiamento de até{' '}
+              {simulationDefaults.financingPct}% do valor do imóvel. Não é aprovação de crédito.
+            </InfoHint>
+          )}
+        </div>
       )}
       {lead.income !== undefined && (
-        <button
-          type="button"
-          onClick={onViewLinkedProperties}
-          className="mt-4 flex items-center gap-1 text-sm font-medium text-brand hover:text-brand"
-        >
-          Enquadra em {matchCount} empreendimento{matchCount === 1 ? '' : 's'}
-          <ArrowRight className="h-3.5 w-3.5" />
-        </button>
+        <div className="mt-4">
+          {/* Conta só pela faixa de renda ideal dos imóveis; não tem relação com os imóveis vinculados ao lead */}
+          <p className="text-sm font-medium text-brand">Compatível com {pluralImoveis(matchCount)} pela renda</p>
+          {matchCount === 0 && (withoutIncomeRange ?? 0) > 0 && (
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              {pluralImoveis(withoutIncomeRange ?? 0)}{' '}
+              {withoutIncomeRange === 1 ? 'não tem faixa de renda cadastrada e fica' : 'não têm faixa de renda cadastrada e ficam'}{' '}
+              fora desta conta.{' '}
+              <Link href="/empreendimentos" className="font-medium text-brand underline underline-offset-2">
+                Ver imóveis
+              </Link>
+            </p>
+          )}
+        </div>
       )}
     </div>
   )

@@ -53,17 +53,23 @@ function addDays(day: string, days: number) {
   return date.toISOString().slice(0, 10)
 }
 
-// Mesmo cálculo de CadencesService, só para a prévia do formulário
-export function previewDueDate(
-  step: Pick<CadenceStep, 'offsetDays' | 'dueTime' | 'skipWeekends'>,
-  now = new Date(),
-): string {
+/** Dia (AAAA-MM-DD) em que a tarefa venceria se o lead entrasse hoje; mesma regra de skipWeekends do backend */
+export function previewDueDay(step: Pick<CadenceStep, 'offsetDays' | 'skipWeekends'>, now = new Date()): string {
   let day = addDays(businessDay(now), step.offsetDays)
   if (step.skipWeekends) {
     const weekday = new Date(`${day}T12:00:00.000Z`).getUTCDay()
     if (weekday === 6) day = addDays(day, 2)
     if (weekday === 0) day = addDays(day, 1)
   }
+  return day
+}
+
+// Mesmo cálculo de CadencesService, só para a prévia do formulário
+export function previewDueDate(
+  step: Pick<CadenceStep, 'offsetDays' | 'dueTime' | 'skipWeekends'>,
+  now = new Date(),
+): string {
+  const day = previewDueDay(step, now)
 
   const nowTime = new Intl.DateTimeFormat('pt-BR', {
     timeZone: BUSINESS_TIME_ZONE,

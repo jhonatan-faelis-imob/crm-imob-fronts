@@ -7,6 +7,8 @@ const AFFECTED_KEYS = [
   'tasks-summary',
   'leads',
   'interactions',
+  // Relatórios: interações registradas e taxa de contato
+  'reports-contact-activity',
   'goals-auto-fill',
   'dashboard',
   // Seção "Cadência" do detalhe do lead: lista as tarefas automáticas da etapa

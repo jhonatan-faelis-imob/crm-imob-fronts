@@ -729,6 +729,32 @@ enum, renderizado com `style={{ backgroundColor, color }}` — não usa o compon
 
 ---
 
+## Avisos e métricas — regras atuais
+
+- **Data não útil (`src/lib/feriados.ts`):** `feriadosNacionais(ano)` (9 fixos, inclusive 20/11, mais Carnaval segunda e terça,
+  Sexta-Feira Santa e Corpus Christi a partir da Páscoa de Meeus) e `verificarDiaNaoUtil(data)` → `null` ou
+  `{ tipo: 'sabado' | 'domingo' | 'feriado', nome? }` (feriado tem precedência). `NonBusinessDayWarning`
+  (`src/components/non-business-day-warning.tsx`) mostra a faixa âmbar "Essa data cai num sábado. Quer manter?" abaixo do campo:
+  nova tarefa (as duas), concluir com próxima, "Escolher data" do Agendar retorno e prévia de Cadências. Nas opções rápidas
+  (Adiar e Agendar retorno do Meu dia) o aviso é o nome curto em âmbar ao lado da opção. **Só aviso:** não bloqueia, não pede
+  confirmação e não muda o cálculo automático (`skipWeekends` por passo continua como está).
+- **Relatórios — contato (`GET /reports/contact-activity?startDate&endDate`):** `interactions` = linhas de `interactions` com
+  `occurredAt` no período (toda a timeline, inclusive anotações manuais); `contactRate` = leads com ao menos uma interação no
+  período ÷ leads ativos no período (não arquivados e criados até o fim do período), uma casa decimal. Dias inclusivos em
+  America/Sao_Paulo; visibilidade igual ao dashboard. Tooltip com a fórmula (`InfoHint`). Registrar interação invalida
+  `['reports-contact-activity']` (via `invalidateMyDayQueries`).
+- **Compatível pela renda:** `GET /properties/income-coverage/:income` → `{ matching, withoutIncomeRange }` (mesma regra do
+  income-match, sem o limite de 10; sem faixa = `minIncome` ou `maxIncome` nulo). O cartão Financeiro mostra "Compatível com N
+  imóveis pela renda" (texto, independente dos imóveis vinculados) e, com zero, quantos ficam fora sem faixa, com link para
+  `/empreendimentos`. O "Imóvel de referência" tem `InfoHint` com os percentuais de `GET /simulations/config` (nunca fixos no front).
+- **Duplicidade de telefone:** o 409 mostra a etapa atual (`funnelStage.name`); sem etapa, o status (`duplicatePhoneMessage`).
+- **Cidades:** `GET /properties/cities` (distintas, só ativos, sem repetir grafia por maiúsculas, ordem pt-BR) alimenta o
+  `SearchableSelect` do filtro de imóveis (`['properties', 'cities']`); a comparação do filtro ignora maiúsculas.
+- **Formulários:** asterisco só no que impede salvar; o globo (`portal` no `FormField`, legenda `RequiredLegend`) marca o que só
+  os portais exigem. Na revenda, o pontinho vermelho das abas vem de obrigatório vazio, formato inválido e, só com "Publicar nos
+  portais" ligado, do checklist. Lead, revenda e empreendimento mostram `MissingFieldsHint` ("Falta preencher: origem, tipo de
+  atendimento") acima do Salvar desabilitado, com os rótulos da tela (`leadMissingLabels`, `resaleMissingFields`).
+
 ## Etapas do funil — regras atuais
 
 - **Funil do Dashboard:** `getDashboard` devolve em cada `funnelCounts` o `percent` = leads da etapa ÷ leads ativos (`totalLeads`),
