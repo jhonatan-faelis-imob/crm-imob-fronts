@@ -7,6 +7,7 @@ import { whatsappUrl } from '@/lib/whatsapp'
 import type { Lead, Task, TaskType } from '@/types'
 import { leadSourceMeta } from '../../sources'
 import { formatDateBR, formatDateTimeBR } from './format'
+import { palavraNoPlural, pluralizar } from '@/lib/pluralizar'
 
 const PROFILE_LABEL: Record<Lead['profile'], string> = {
   interessado: 'Interessado',
@@ -56,6 +57,11 @@ function ScoreRing({ score }: { score: number }) {
 }
 
 export function SummaryCard({ lead, onAnalyze }: { lead: Lead; onAnalyze: () => void }) {
+  const nextSteps = (lead.aiNextSteps ?? '')
+    .split('\n')
+    // Tira marcador de lista que a IA às vezes devolve ("1. ", "- ", "• ")
+    .map((step) => step.replace(/^[-•\d.)\s]+/, '').trim())
+    .filter(Boolean)
   const source = leadSourceMeta(lead.source)
   const SourceIcon = source.icon
   const whatsappHref = whatsappUrl(lead.phone)
@@ -88,10 +94,21 @@ export function SummaryCard({ lead, onAnalyze }: { lead: Lead; onAnalyze: () => 
             className="mt-1 inline-flex items-center gap-1.5 rounded-[8px] bg-brand px-3 py-1.5 text-xs font-medium text-paper transition-colors hover:bg-ink"
           >
             <Sparkles className="h-3.5 w-3.5" />
-            Analisar com IA
+            {lead.aiScore !== undefined ? 'Analisar de novo' : 'Analisar com IA'}
           </button>
         </div>
       </div>
+      {/* Próximos passos que a última análise devolveu (um por linha em aiNextSteps) */}
+      {lead.aiScore !== undefined && nextSteps.length > 0 && (
+        <div className="mt-3 rounded-[12px] bg-canvas p-3">
+          <p className="text-xs font-semibold text-brand">O que falta para subir</p>
+          <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-muted-foreground">
+            {nextSteps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <div className="mt-4 space-y-2.5 text-sm">
         <div className="flex items-center justify-between gap-2">
@@ -155,7 +172,7 @@ function FinancialRow({ label, value, strong }: { label: string; value: number |
 }
 
 function pluralImoveis(amount: number) {
-  return `${amount} ${amount === 1 ? 'imóvel' : 'imóveis'}`
+  return `${pluralizar(amount, 'imóvel', 'imóveis')}`
 }
 
 export function FinancialCard({
@@ -216,7 +233,7 @@ export function FinancialCard({
           {matchCount === 0 && (withoutIncomeRange ?? 0) > 0 && (
             <p className="mt-1.5 text-xs text-muted-foreground">
               {pluralImoveis(withoutIncomeRange ?? 0)}{' '}
-              {withoutIncomeRange === 1 ? 'não tem faixa de renda cadastrada e fica' : 'não têm faixa de renda cadastrada e ficam'}{' '}
+              {palavraNoPlural(withoutIncomeRange ?? 0, 'não tem faixa de renda cadastrada e fica', 'não têm faixa de renda cadastrada e ficam')}{' '}
               fora desta conta.{' '}
               <Link href="/empreendimentos" className="font-medium text-brand underline underline-offset-2">
                 Ver imóveis

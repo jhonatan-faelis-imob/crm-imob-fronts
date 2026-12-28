@@ -28,6 +28,7 @@ import { ASK_DOCUMENTS_MESSAGE } from '../constants'
 import { useLeadChecklist } from '../use-lead-checklist'
 import { ChecklistItemDialog, type ChecklistItemFormData } from './checklist-item-dialog'
 import { ChecklistRow } from './checklist-row'
+import { pluralizar } from '@/lib/pluralizar'
 
 const secondaryButtonClassName =
   'inline-flex h-11 items-center justify-center gap-2 rounded-[8px] border-[0.5px] border-line bg-paper px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-60 sm:h-10'
@@ -145,7 +146,8 @@ export function DocumentsTab({ lead }: { lead: WhatsAppLead }) {
         </div>
         <ProgressBar value={summary.percent ?? 0} className="mt-2" />
         <p className="mt-2 text-xs text-muted-foreground">
-          {summary.counts.aprovado} aprovados · {summary.counts.recebido} recebidos · {pendingCount} pendentes
+          {pluralizar(summary.counts.aprovado, 'aprovado', 'aprovados')} · {pluralizar(summary.counts.recebido, 'recebido', 'recebidos')} ·{' '}
+          {pluralizar(pendingCount, 'pendente', 'pendentes')}
         </p>
 
         <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
@@ -176,6 +178,7 @@ export function DocumentsTab({ lead }: { lead: WhatsAppLead }) {
           icon={<FileCheck className="h-6 w-6" />}
           title="Nenhum documento no checklist"
           description="A lista da imobiliária não tem documentos que se apliquem a este cliente. Adicione um documento avulso ou sincronize depois de ajustar a lista."
+          action={{ label: 'Adicionar documento', onClick: () => setDialog({ item: null, session: Date.now() }) }}
         />
       ) : (
         groups.map((group) => (
@@ -218,7 +221,7 @@ export function DocumentsTab({ lead }: { lead: WhatsAppLead }) {
         // Fica acima da barra inferior do celular (h-16)
         <div className="sticky bottom-20 z-10 flex flex-wrap items-center gap-2 rounded-[16px] border-[0.5px] border-line bg-paper p-3 shadow-md lg:bottom-4">
           <span className="mr-auto text-sm font-medium text-brand">
-            {selected.size} {selected.size === 1 ? 'selecionado' : 'selecionados'}
+            {pluralizar(selected.size, 'selecionado', 'selecionados')}
           </span>
           {BULK_ACTIONS.map((action) => (
             <button

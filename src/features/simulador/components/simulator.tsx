@@ -448,6 +448,18 @@ export function Simulator({
             </>
           )}
 
+          {config && (
+            // Premissas sempre à vista (de simulation.config.ts, ou o ajuste avançado válido): a conta não é caixa-preta
+            <div className="rounded-[12px] bg-canvas p-3 text-xs text-muted-foreground">
+              <p className="font-semibold text-brand">Premissas desta conta</p>
+              <ul className="mt-1 space-y-0.5">
+                <li>Parcela de até {params.commitmentPct ?? config.defaults.commitmentPct}% da renda</li>
+                <li>Fator de prazo: financiamento = parcela × {params.termFactor ?? config.defaults.termFactor}</li>
+                <li>Financiamento de até {params.financingPct ?? config.defaults.financingPct}% do valor do imóvel</li>
+              </ul>
+            </div>
+          )}
+
           <p className="flex items-start gap-2 text-xs text-muted-foreground">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             Estimativa para atendimento. Não é aprovação de crédito: valores, prazo, juros e subsídio dependem da

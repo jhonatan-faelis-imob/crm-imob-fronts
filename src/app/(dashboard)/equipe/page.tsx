@@ -39,6 +39,7 @@ import { teamsService } from '@/services/teams.service'
 import { usersService } from '@/services/users.service'
 import { useAuthStore } from '@/store/auth.store'
 import type { Role } from '@/types'
+import { pluralizar } from '@/lib/pluralizar'
 
 function asRole(value: string | undefined): Role | undefined {
   return ROLES.find((role) => role === value)
@@ -159,7 +160,7 @@ export default function EquipePage() {
           <p className="text-xs font-medium text-muted-foreground">Configurações</p>
           <h1 className="text-[28px] font-semibold text-brand">Equipe</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {isLoading ? 'Carregando...' : `${members.length} membros · ${teams.length} equipes`}
+            {isLoading ? 'Carregando...' : `${pluralizar(members.length, 'membro', 'membros')} · ${pluralizar(teams.length, 'equipe', 'equipes')}`}
           </p>
         </div>
 

@@ -24,6 +24,7 @@ export function DetailHeader({
   onTransfer,
   onMarkAsLost,
   onArchive,
+  onRemove,
   onSelectStage,
 }: {
   lead: Lead
@@ -31,6 +32,8 @@ export function DetailHeader({
   onTransfer: () => void
   onMarkAsLost: () => void
   onArchive: () => void
+  /** Só para diretor: remoção por anonimização (LGPD) */
+  onRemove?: () => void
   onSelectStage: (stage: ApiFunnelStage) => void
 }) {
   const [showArchiveConfirm, setShowArchiveConfirm] = useState(false)
@@ -95,6 +98,11 @@ export function DetailHeader({
               <DropdownMenuItem onClick={() => setShowArchiveConfirm(true)} variant="destructive">
                 Arquivar
               </DropdownMenuItem>
+              {onRemove && (
+                <DropdownMenuItem onClick={onRemove} variant="destructive">
+                  Remover dados (LGPD)
+                </DropdownMenuItem>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -106,8 +114,8 @@ export function DetailHeader({
         title="Arquivar lead?"
         description={
           <>
-            <strong>{lead.name}</strong> será arquivado e não aparecerá mais no funil, na lista de leads nem
-            nos relatórios.
+            <strong>{lead.name}</strong> sai do funil e da lista de leads, e as tarefas pendentes dele são
+            canceladas. Dá para restaurar pelo filtro Arquivados da tela de Leads.
           </>
         }
         confirmLabel="Sim, arquivar"

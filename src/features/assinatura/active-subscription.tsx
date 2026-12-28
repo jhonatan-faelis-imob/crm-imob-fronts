@@ -14,6 +14,7 @@ import { formatDay, formatMoney, STATUS_META } from './constants'
 import { PlanPicker, type PlanChoice } from './plan-picker'
 import { BILLING_TYPE_LABEL, clampSeats, isFixedSeats, seatsShortfall } from './subscription-rules'
 import { invalidateBilling } from './use-billing-actions'
+import { pluralizar } from '@/lib/pluralizar'
 
 const dialogClassName =
   'flex max-h-[92vh] w-[calc(100%-1rem)] max-w-xl flex-col gap-0 overflow-y-auto rounded-2xl border-[0.5px] border-line bg-paper p-0 ring-0'
@@ -189,7 +190,7 @@ export function ActiveSubscription({ billing }: { billing: BillingMe }) {
         <div>
           <p className="text-sm text-muted-foreground">Plano atual</p>
           <p className="text-[22px] font-semibold text-brand">
-            {billing.planName} · {billing.seats === 1 ? '1 usuário' : `${billing.seats} usuários`}
+            {billing.planName} · {pluralizar(billing.seats, 'usuário', 'usuários')}
           </p>
         </div>
         <span className={cn('rounded-full px-3 py-1 text-xs font-semibold', statusMeta?.className)}>

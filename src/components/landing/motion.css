@@ -10,6 +10,10 @@
  *   e a altura do FAQ via ::details-content).
  * - Entradas usam animation com fill "backwards": o estado final é o estilo normal, então os
  *   hovers (transform) continuam funcionando depois da entrada.
+ * - HERO (acima da dobra): legível desde o primeiro quadro, no contraste final. Só deslocamento sutil,
+ *   NUNCA opacidade (fill "backwards" seguraria o título invisível durante o atraso). Ver o bloco
+ *   "Hero: sequência ao carregar". Opacidade só nas seções abaixo da dobra, e só com .motion-ready (sem JS, tudo
+ *   aparece).
  */
 
 [data-landing] {
@@ -241,6 +245,16 @@
     animation-name: lp-tilt;
     animation-duration: 900ms;
   }
+  /* Dentro do hero, todas as peças (badge, título, destaque, subtítulo, botões) só se deslocam: opacidade 1 desde o
+     primeiro quadro. Mais específico que as regras acima, então vale também para 'word'. O mockup do funil usa
+     data-hero-seq fora do hero (abaixo da dobra) e continua com o fade */
+  .motion-ready [data-landing] [data-hero] [data-hero-seq] {
+    animation-name: lp-move;
+    animation-duration: 500ms;
+  }
+  .motion-ready [data-landing] [data-hero] [data-hero-seq='word'] {
+    animation-name: lp-nudge-x;
+  }
   .motion-ready [data-landing] .lp-ring::before {
     animation: lp-card-ring 900ms var(--lp-ease) var(--ring-d, 0ms) both;
   }
@@ -345,6 +359,12 @@
 @keyframes lp-move {
   from {
     transform: translateY(16px);
+  }
+}
+/* Destaque do título: desliza de leve, sem sumir */
+@keyframes lp-nudge-x {
+  from {
+    transform: translateX(10px);
   }
 }
 @keyframes lp-up-lg {

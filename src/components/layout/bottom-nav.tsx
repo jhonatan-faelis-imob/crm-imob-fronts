@@ -24,15 +24,17 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useIsSuperAdmin } from '@/features/assinatura/use-billing-me'
+import { useQuickLeadStore } from '@/features/leads/quick-lead/quick-lead-store'
 import { MyDayBadge } from '@/features/meu-dia/components/my-day-badge'
 import { useHydrated } from '@/lib/use-hydrated'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/store/auth.store'
 import { isNavItemActive, useSettingsGroup, visibleSettingsItems } from './settings-nav'
 
-const quickCreateItems: { href: string; label: string; description: string; icon: LucideIcon }[] = [
-  { href: '/empreendimentos', label: 'Novo Imóvel', description: 'Cadastrar empreendimento ou revenda', icon: Building2 },
-  { href: '/leads', label: 'Novo Lead', description: 'Adicionar cliente ao funil', icon: UserPlus },
+// href navega; 'quick-lead' abre o Cadastro rápido ali mesmo (nome, telefone e origem), sem sair da tela
+const quickCreateItems: { href: string | 'quick-lead'; label: string; description: string; icon: LucideIcon }[] = [
+  { href: 'quick-lead', label: 'Novo lead', description: 'Cadastro rápido: nome, telefone e origem', icon: UserPlus },
+  { href: '/empreendimentos', label: 'Novo imóvel', description: 'Cadastrar empreendimento ou revenda', icon: Building2 },
   { href: '/simulador', label: 'Simulação rápida', description: 'Quanto o cliente pode financiar', icon: Calculator },
 ]
 
@@ -53,6 +55,7 @@ export function BottomNav() {
   const role = useAuthStore((state) => state.user?.role)
   const isHydrated = useHydrated()
   const [activeSheet, setActiveSheet] = useState<ActiveSheet>(null)
+  const openQuickLead = useQuickLeadStore((state) => state.openQuickLead)
   const settings = useSettingsGroup(pathname)
   // Filtro por cargo só depois da montagem, como no Sidebar
   const isSuperAdmin = useIsSuperAdmin(isHydrated, role !== undefined)
@@ -69,6 +72,10 @@ export function BottomNav() {
 
   function handleNavigate(href: string) {
     closeSheet()
+    if (href === 'quick-lead') {
+      openQuickLead()
+      return
+    }
     router.push(href)
   }
 

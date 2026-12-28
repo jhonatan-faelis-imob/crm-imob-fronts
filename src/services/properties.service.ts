@@ -40,6 +40,11 @@ export const propertiesService = {
     const { data } = await api.get(`/properties/income-match/${income}`)
     return data
   },
+  /** Volta o imóvel desativado (active = true; vendido continua vendido) */
+  restore: async (id: string) => {
+    const { data } = await api.patch(`/properties/${id}/restore`)
+    return data
+  },
   deactivate: async (id: string) => {
     const { data } = await api.delete(`/properties/${id}`)
     return data

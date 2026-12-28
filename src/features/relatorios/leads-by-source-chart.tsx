@@ -6,6 +6,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { leadSourceMeta } from '@/features/leads/sources'
 import type { SourceDistributionEntry } from './types'
+import { pluralizar } from '@/lib/pluralizar'
 
 // Origem nova ou desconhecida aparece com o próprio nome, nunca quebra o gráfico
 function sourceMeta(source: string) {
@@ -21,7 +22,7 @@ function SourceTooltip({ active, payload }: TooltipContentProps) {
   return (
     <div className="rounded-[12px] border-[0.5px] border-line bg-paper p-3 shadow-lg">
       <p className="text-xs font-medium text-brand">{meta.label}</p>
-      <p className="mt-1 text-sm font-semibold text-brand">{point.count} leads</p>
+      <p className="mt-1 text-sm font-semibold text-brand">{pluralizar(point.count, 'lead', 'leads')}</p>
       <p className="text-xs text-muted-foreground">{point.percent}% do total</p>
     </div>
   )

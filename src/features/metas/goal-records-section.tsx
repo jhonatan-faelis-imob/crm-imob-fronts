@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { addDays, parseLocalISODate, toLocalISODate } from '@/lib/date'
 import { goalsService } from '@/services/goals.service'
 import { lastRegisterableDay, type ApiGoal } from './api'
+import { pluralizar } from '@/lib/pluralizar'
 
 const WEEKDAYS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']
 const RECENT_DAYS = 7
@@ -80,7 +81,7 @@ export function GoalRecordsSection({
           {missingRecently.length > 0 && (
             <div className="mt-3 flex items-center justify-between gap-3 rounded-[12px] bg-canvas py-1 pl-3 pr-1">
               <p className="text-[13px] text-muted-foreground">
-                Você tem {missingRecently.length} {missingRecently.length === 1 ? 'dia' : 'dias'} sem registro
+                Você tem {pluralizar(missingRecently.length, 'dia', 'dias')} sem registro
               </p>
               <button
                 type="button"

@@ -1,4 +1,5 @@
 import type { FunnelStage } from '@/types'
+import { pluralizar } from '@/lib/pluralizar'
 
 /** Coordenador ou superior (mesma regra do @Roles('coordenador') das rotas de etapas) */
 const MANAGE_ROLES = new Set(['coordenador', 'gerente', 'diretor'])
@@ -29,7 +30,7 @@ export interface ApiStage extends FunnelStage {
 }
 
 export function plural(count: number, singular: string, pluralText: string): string {
-  return `${count} ${count === 1 ? singular : pluralText}`
+  return pluralizar(count, singular, pluralText)
 }
 
 export function leadsText(count: number): string {

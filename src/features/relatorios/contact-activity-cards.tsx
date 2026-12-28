@@ -3,6 +3,7 @@
 import { InfoHint } from '@/components/ui/info-hint'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { ContactActivity } from '@/services/reports.service'
+import { pluralizar } from '@/lib/pluralizar'
 
 const percentFormatter = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 })
 
@@ -42,8 +43,7 @@ export function ContactActivityCards({ data, isLoading }: { data: ContactActivit
         </div>
         <p className="mt-1 text-[28px] font-semibold text-brand">{percentFormatter.format(data.contactRate)}%</p>
         <p className="text-xs text-muted-foreground">
-          {data.contactedLeads} de {data.activeLeads} lead{data.activeLeads === 1 ? '' : 's'} ativo
-          {data.activeLeads === 1 ? '' : 's'}
+          {data.contactedLeads} de {pluralizar(data.activeLeads, 'lead ativo', 'leads ativos')}
         </p>
       </div>
     </div>

@@ -755,6 +755,39 @@ enum, renderizado com `style={{ backgroundColor, color }}` — não usa o compon
   portais" ligado, do checklist. Lead, revenda e empreendimento mostram `MissingFieldsHint` ("Falta preencher: origem, tipo de
   atendimento") acima do Salvar desabilitado, com os rótulos da tela (`leadMissingLabels`, `resaleMissingFields`).
 
+## Cadastro rápido, arquivados, remoção (LGPD) e timeline — regras atuais
+
+- **Migration `anonimizar_lead` (aditiva, aplicar antes do deploy da API):** `leads.anonymized_at`, `leads.anonymized_by` e
+  `organizations.default_lead_source` (nulo = "indicacao").
+- **Cadastro rápido:** `QuickLeadDialog` (`features/leads/quick-lead/`), montado uma vez no layout do painel e aberto por
+  `useQuickLeadStore().openQuickLead()`: "+" do celular (item "Novo lead"), topo de Leads, Meu dia e Dashboard vazio. Pede nome,
+  telefone e origem (padrão de `GET /organizations/me/lead-defaults`), manda `intent: 'compra'`, mostra o 409 de telefone
+  repetido no próprio campo e abre a ficha ao salvar. "Novo lead" completo fora de /leads usa `requestFullForm()` (a tela de
+  Leads abre o formulário ao montar). Origem padrão em Configurações → Cadastro de leads (`/origem-leads`, gerente ou superior;
+  `PATCH /organizations/me/lead-defaults`). Não usar rota começando com `/cadastro`: o middleware trata como pública.
+- **Arquivados e desativados:** `GET /leads?archived=true` (arquivados e removidos) e `PATCH /leads/:id/restore` (não recria
+  tarefas; removido não volta). `GET /properties?inactive=true` e `PATCH /properties/:id/restore` (coordenador+; só
+  `active = true`, `sold` fica). Telas: botão "Arquivados" em Leads (`ArchivedLeadsList`) e "Desativados" em Imóveis
+  (`InactivePropertiesList`).
+- **Remoção por anonimização (`POST /leads/:id/anonymize`, só diretor):** `ANONYMIZED_FIELDS` (nome vira "Lead removido",
+  telefone vazio, e-mail, documentos, filiação, naturalidade, nascimento, profissão, endereço, cônjuge, observações e IA
+  nulos), `active = false`, `anonymizedAt`/`anonymizedBy`, tarefas pendentes canceladas. Vendas, interações e histórico de
+  etapas ficam. Some de buscas (`anonymizedAt: null` com `search`) e listas; aparece só em Arquivados com o selo "Removido".
+  Front: "Remover dados (LGPD)" no menu da ficha, com AlertDialog e a palavra `excluir`. **Não existe exclusão definitiva.**
+- **Eventos do lead sem tabela própria** (`src/common/utils/lead-events.ts`): `lead_arquivado`, `lead_restaurado`,
+  `lead_anonimizado`, `imovel_vinculado`, `imovel_desvinculado` em `billing_events`, com `data.leadId` e `data.userId`.
+  **Nunca gravar nome ou telefone do lead na descrição** (a anonimização não volta a essa tabela). Vincular e desvincular
+  agora conferem a organização do lead e do imóvel.
+- **Timeline (`GET /leads/:id/timeline`, `buildLeadTimeline`):** interações, mudanças de etapa ("De X para Y"), tarefas criadas e
+  concluídas (com a nota), imóvel vinculado e desvinculado, venda registrada e cancelada (`sale_status_history`), arquivar,
+  restaurar e remover; mais recente primeiro. Front: `['lead-timeline', id]` (invalidada por `invalidateMyDayQueries`), filtro
+  "Tudo | Só interações"; se o endpoint falhar, mostra as interações embutidas no lead.
+- **Textos:** `pluralizar(n, singular, plural)` e `palavraNoPlural` (`src/lib/pluralizar.ts`) em todo contador (zero vai no
+  plural). Score da IA mostra "O que falta para subir" (linhas de `aiNextSteps`); Preponentes tem `InfoHint`; o Simulador mostra
+  as premissas (config ou ajuste avançado válido) acima do aviso de estimativa.
+- **Hero da LP:** dentro de `[data-hero]` as peças só se deslocam (`lp-move`, `lp-nudge-x`), nunca partem de opacidade; o fade
+  fica para baixo da dobra, sempre atrás de `.motion-ready` e de `prefers-reduced-motion: no-preference`.
+
 ## Etapas do funil — regras atuais
 
 - **Funil do Dashboard:** `getDashboard` devolve em cada `funnelCounts` o `percent` = leads da etapa ÷ leads ativos (`totalLeads`),

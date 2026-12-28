@@ -19,6 +19,7 @@ import { whatsappUrl } from '@/lib/whatsapp'
 import type { PublicPropertyShare, PublicShareBroker } from '@/types'
 import { placeText, priceText, publicSpecs } from './load-share'
 import { ReadMore } from './read-more'
+import { pluralizar } from '@/lib/pluralizar'
 
 const SPEC_ICON: Record<SpecKey, LucideIcon> = {
   livingArea: Ruler,
@@ -172,7 +173,7 @@ export function PublicPropertyView({ share }: { share: PublicPropertyShare }) {
             {share.totalUnits !== null && (
               <li className="flex items-center gap-2.5 rounded-[16px] bg-paper px-4 py-3.5 text-[15px] font-medium text-brand border-[0.5px] border-line">
                 <Building className="h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
-                {share.totalUnits} unidades
+                {pluralizar(share.totalUnits, 'unidade', 'unidades')}
               </li>
             )}
             {share.constructionStatusLabel && (

@@ -1,4 +1,5 @@
 import type { CadenceResult, CadenceStep } from '@/types'
+import { pluralizar } from '@/lib/pluralizar'
 
 export const MAX_STEPS_PER_STAGE = 8
 export const MAX_STEP_TITLE_LENGTH = 120
@@ -15,7 +16,7 @@ export function canManageCadences(user: { role: string } | null | undefined) {
 
 export function formatOffset(days: number) {
   if (days === 0) return 'No mesmo dia'
-  return `+${days} ${days === 1 ? 'dia' : 'dias'}`
+  return `+${pluralizar(days, 'dia', 'dias')}`
 }
 
 // Na dica do Kanban as variáveis viram texto legível para quem não edita a cadência
@@ -24,7 +25,7 @@ export function readableStepTitle(title: string) {
 }
 
 function plural(count: number, singular: string, pluralText: string) {
-  return `${count} ${count === 1 ? singular : pluralText}`
+  return pluralizar(count, singular, pluralText)
 }
 
 export function cadenceToastDescription(cadence: CadenceResult | undefined) {
@@ -37,7 +38,7 @@ export function cadenceToastDescription(cadence: CadenceResult | undefined) {
     parts.push(
       cadence.cancelled === 1
         ? '1 tarefa da etapa anterior foi cancelada.'
-        : `${cadence.cancelled} tarefas da etapa anterior foram canceladas.`,
+        : `${pluralizar(cadence.cancelled, 'tarefa', 'tarefas')} da etapa anterior foram canceladas.`,
     )
   }
   return parts.length ? parts.join(' ') : undefined

@@ -14,6 +14,7 @@ import {
 import { stageError } from './api'
 import { plural, type ApiStage } from './constants'
 import { useFunnelMutations } from './use-funnel-actions'
+import { palavraNoPlural } from '@/lib/pluralizar'
 
 /** Exclusão de etapa vazia. Se a contagem estava velha e o servidor diz que há leads, passa para "Mover leads" */
 export function DeleteStageDialog({
@@ -55,7 +56,7 @@ export function DeleteStageDialog({
           <AlertDialogTitle>Excluir a etapa {stage?.name}?</AlertDialogTitle>
           <AlertDialogDescription>
             {steps > 0 &&
-              `Os ${plural(steps, 'passo de cadência', 'passos de cadência')} dela também ${steps === 1 ? 'será removido' : 'serão removidos'}. `}
+              `Os ${plural(steps, 'passo de cadência', 'passos de cadência')} dela também ${palavraNoPlural(steps, 'será removido', 'serão removidos')}. `}
             Esta ação não pode ser desfeita.
           </AlertDialogDescription>
           {error && (

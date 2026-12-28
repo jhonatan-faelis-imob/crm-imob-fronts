@@ -43,6 +43,7 @@ import { portalTypeLabel, usePortalConfig } from '../portal/use-portal-config'
 import { PhotoArea, SituationBadge, type Situation } from '../share/photo-area'
 import { acceptsLine, formatDate, formatMoney, formatRelative, specItems, type SpecKey } from '../share/share-format'
 import { SharePropertyPanel } from '../share/share-property-panel'
+import { pluralizar } from '@/lib/pluralizar'
 
 const SPEC_ICON: Record<SpecKey, LucideIcon> = {
   livingArea: Ruler,
@@ -171,7 +172,7 @@ function SharesList({ property }: { property: Property }) {
                 {' · '}
                 {share.viewCount === 0
                   ? 'Ainda não visto'
-                  : `${share.viewCount} ${share.viewCount === 1 ? 'visualização' : 'visualizações'}`}
+                  : `${pluralizar(share.viewCount, 'visualização', 'visualizações')}`}
                 {share.lastViewedAt ? ` · última ${formatRelative(share.lastViewedAt)}` : ''}
               </p>
               {share.status === 'ativo' && (
@@ -372,7 +373,7 @@ function ViewerBody({ property, onOpenPortal }: { property: Property; onOpenPort
           {isDevelopment && property.totalUnits !== undefined && (
             <li className="flex items-center gap-2 rounded-[12px] bg-canvas px-3 py-2.5 text-sm text-brand">
               <Building className="h-4 w-4 shrink-0 text-muted-foreground" />
-              {property.totalUnits} unidades
+              {pluralizar(property.totalUnits, 'unidade', 'unidades')}
             </li>
           )}
           {developmentStatus && (

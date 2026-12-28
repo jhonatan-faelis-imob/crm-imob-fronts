@@ -21,6 +21,7 @@ import { resolveLeadStage, type ApiFunnelStage } from './api-mapper'
 import { DocsChip } from '@/features/documentos/components/docs-chip'
 import { useMoveLeadToStage } from './use-move-lead-to-stage'
 import { MoveStageDialog } from './components/move-stage-dialog'
+import { pluralizar } from '@/lib/pluralizar'
 
 const MAX_VISIBLE_TAGS = 2
 
@@ -144,7 +145,7 @@ export function LeadCard({ lead }: { lead: Lead }) {
       </div>
 
       <p className={`mt-2 text-xs ${isStale ? 'font-medium text-warning' : 'text-muted-foreground'}`}>
-        {days === 0 ? 'Contato hoje' : `Sem contato há ${days} dia${days > 1 ? 's' : ''}`}
+        {days === 0 ? 'Contato hoje' : `Sem contato há ${pluralizar(days, 'dia', 'dias')}`}
       </p>
     </div>
     <MoveStageDialog

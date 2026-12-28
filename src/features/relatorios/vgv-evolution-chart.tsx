@@ -16,6 +16,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { formatCurrency } from '@/lib/utils'
 import type { VgvGranularity, VgvPoint } from './types'
 import { formatCompactCurrency } from './utils'
+import { pluralizar } from '@/lib/pluralizar'
 
 const GRANULARITY_OPTIONS: { value: VgvGranularity; label: string }[] = [
   { value: 'month', label: 'Mensal' },
@@ -31,7 +32,7 @@ function VgvTooltip({ active, payload, label }: TooltipContentProps) {
     <div className="rounded-[12px] border-[0.5px] border-line bg-paper p-3 shadow-lg">
       <p className="text-xs font-medium text-muted-foreground">{label}</p>
       <p className="mt-1 text-sm font-semibold text-brand">{formatCurrency(point.vgv)}</p>
-      <p className="text-xs text-muted-foreground">{point.units} unidades vendidas</p>
+      <p className="text-xs text-muted-foreground">{pluralizar(point.units, 'unidade vendida', 'unidades vendidas')}</p>
     </div>
   )
 }

@@ -9,6 +9,7 @@ import { formatCurrency } from '@/lib/utils'
 import type { Property } from '@/types'
 import { DEVELOPMENT_STATUS_META, type DevelopmentStatus } from './constants'
 import { CodeChip } from './property-form/property-code-field'
+import { palavraNoPlural, pluralizar } from '@/lib/pluralizar'
 
 function formatDate(dateIso: string) {
   return new Date(dateIso).toLocaleDateString('pt-BR')
@@ -90,7 +91,7 @@ export function DevelopmentCard({
 
         <div className="mt-3 flex flex-wrap gap-2">
           <span className="rounded-full bg-canvas px-2.5 py-1 text-xs font-medium text-muted-foreground">
-            {totalUnits} unidades
+            {pluralizar(totalUnits, 'unidade', 'unidades')}
           </span>
           {development.startingPrice !== undefined && (
             <span className="rounded-full bg-canvas px-2.5 py-1 text-xs font-medium text-muted-foreground">
@@ -109,7 +110,7 @@ export function DevelopmentCard({
             <div className="h-full rounded-full bg-brand" style={{ width: `${progress}%` }} />
           </div>
           <p className="mt-1.5 text-xs text-muted-foreground">
-            {soldUnits} de {totalUnits} unidades vendidas
+            {soldUnits} de {pluralizar(totalUnits, 'unidade', 'unidades')} {palavraNoPlural(soldUnits, 'vendida', 'vendidas')}
           </p>
         </div>
 

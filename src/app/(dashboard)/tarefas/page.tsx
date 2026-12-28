@@ -20,6 +20,7 @@ import { tasksService } from '@/services/tasks.service'
 import { leadsService } from '@/services/leads.service'
 import { usersService } from '@/services/users.service'
 import type { Task } from '@/types'
+import { pluralizar } from '@/lib/pluralizar'
 
 interface ApiUser {
   id: string
@@ -175,7 +176,7 @@ export default function TarefasPage() {
           <h1 className="text-[28px] font-semibold text-brand">Tarefas</h1>
           {summary ? (
             <p className="mt-1 text-sm text-muted-foreground">
-              {summary.pending} pendentes · {summary.overdue} vencidas
+              {pluralizar(summary.pending, 'pendente', 'pendentes')} · {pluralizar(summary.overdue, 'vencida', 'vencidas')}
             </p>
           ) : (
             <Skeleton className="mt-1.5 h-4 w-40" />

@@ -1,4 +1,5 @@
 import { acceptsLine, firstName, formatArea, formatMoney, greetingFor, saoPauloHour } from './share-format'
+import { pluralizar } from '@/lib/pluralizar'
 
 // Mensagem do WhatsApp ao compartilhar um imóvel. Pura e testável: mesma entrada, mesmo texto.
 // Formatação do WhatsApp: *negrito*. Linhas sem dado são omitidas.
@@ -29,7 +30,7 @@ export interface ShareMessageInput {
 
 function count(value: number | null | undefined, emoji: string, singular: string, plural: string) {
   if (value === null || value === undefined || value <= 0) return null
-  return `${emoji} ${value} ${value === 1 ? singular : plural}`
+  return `${emoji} ${pluralizar(value, singular, plural)}`
 }
 
 export function buildPropertyShareMessage(input: ShareMessageInput) {

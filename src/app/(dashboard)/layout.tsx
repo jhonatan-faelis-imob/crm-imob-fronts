@@ -3,6 +3,7 @@ import { BottomNav } from '@/components/layout/bottom-nav'
 import { InstallPWA } from '@/components/InstallPWA'
 import { PaymentRequiredDialog } from '@/features/assinatura/payment-required-dialog'
 import { SubscriptionBanner } from '@/features/assinatura/subscription-banner'
+import { QuickLeadDialog } from '@/features/leads/quick-lead/quick-lead-dialog'
 
 export default function DashboardLayout({
   children,
@@ -20,6 +21,8 @@ export default function DashboardLayout({
       </div>
       <InstallPWA />
       <PaymentRequiredDialog />
+      {/* Um só, aberto pelo + do celular, por Leads, Meu dia e pelo Dashboard vazio (useQuickLeadStore) */}
+      <QuickLeadDialog />
     </div>
   )
 }

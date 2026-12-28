@@ -17,6 +17,7 @@ import { inputClassName, labelClassName } from './field'
 import { canManageUser } from './permissions'
 import type { Member, TeamWithMetrics } from './types'
 import { useTeamActions } from './use-team-actions'
+import { pluralizar } from '@/lib/pluralizar'
 
 function PickTeamDialog({
   member,
@@ -111,7 +112,7 @@ export function NoTeamSection({
       <div>
         <h2 className="text-[20px] font-semibold text-brand">Sem equipe</h2>
         <p className="text-sm text-muted-foreground">
-          {members.length === 1 ? '1 pessoa ainda não está' : `${members.length} pessoas ainda não estão`} em nenhuma
+          {pluralizar(members.length, 'pessoa ainda não está', 'pessoas ainda não estão')} em nenhuma
           equipe.
         </p>
       </div>

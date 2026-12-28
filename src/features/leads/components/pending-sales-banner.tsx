@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { salesService, type PendingLead } from '@/services/sales.service'
 import { useAuthStore } from '@/store/auth.store'
 import { useStageModals } from '../stage-move-provider'
+import { pluralizar } from '@/lib/pluralizar'
 
 // GET /sales/pending-leads exige coordenador ou acima
 const ALLOWED_ROLES = new Set(['coordenador', 'gerente', 'diretor'])
@@ -36,7 +37,7 @@ export function PendingSalesBanner() {
   return (
     <div className="flex items-center justify-between gap-3 rounded-[12px] border-[0.5px] border-line bg-[#FFF3E0] px-4 py-2.5">
       <p className="text-sm font-medium text-warning">
-        {count} {count === 1 ? 'lead em Ganho sem venda registrada' : 'leads em Ganho sem venda registrada'}
+        {pluralizar(count, 'lead em Ganho sem venda registrada', 'leads em Ganho sem venda registrada')}
       </p>
       <button
         type="button"

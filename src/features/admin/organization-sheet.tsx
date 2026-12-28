@@ -22,6 +22,7 @@ import { AsaasSection } from './asaas-section'
 import { PaymentDialog, ReasonDialog } from './organization-actions'
 import { isValidSeats, moneyInput, parseMoney, suggestedPrice } from './rules'
 import { invalidateAdmin, useAdminOrganization, usePlans } from './use-admin'
+import { pluralizar } from '@/lib/pluralizar'
 
 const schema = z.object({
   name: z.string().trim().min(1, 'Informe o nome').max(120),
@@ -218,7 +219,7 @@ export function OrganizationSheet({ organizationId, onClose }: { organizationId:
           <SheetTitle>{organization?.name ?? 'Imobiliária'}</SheetTitle>
           <SheetDescription>
             {organization
-              ? `${organization.slug} · ${organization.activeUsers}/${organization.seats} usuários · ${organization.leads} leads`
+              ? `${organization.slug} · ${organization.activeUsers}/${pluralizar(organization.seats, 'usuário', 'usuários')} · ${pluralizar(organization.leads, 'lead', 'leads')}`
               : 'Carregando...'}
           </SheetDescription>
         </SheetHeader>

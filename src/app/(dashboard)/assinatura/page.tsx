@@ -11,6 +11,7 @@ import { useBillingMe } from '@/features/assinatura/use-billing-me'
 import { useHydrated } from '@/lib/use-hydrated'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/store/auth.store'
+import { pluralizar } from '@/lib/pluralizar'
 
 const cardClassName = 'rounded-[16px] border-[0.5px] border-line bg-paper p-4 sm:p-6'
 
@@ -63,7 +64,7 @@ export default function AssinaturaPage() {
                 <div>
                   <h2 className="text-[18px] font-semibold text-brand">
                     {data.status === 'teste' && data.daysLeft !== null && data.daysLeft > 0
-                      ? `Seu teste termina em ${data.daysLeft} ${data.daysLeft === 1 ? 'dia' : 'dias'}`
+                      ? `Seu teste termina em ${pluralizar(data.daysLeft, 'dia', 'dias')}`
                       : 'Escolha seu plano'}
                   </h2>
                   <p className="text-sm text-muted-foreground">

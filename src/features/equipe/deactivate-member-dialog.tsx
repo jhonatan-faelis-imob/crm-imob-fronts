@@ -20,6 +20,7 @@ import { portfolioText, selectedKinds, TransferFields, transferableKinds } from 
 import type { MemberActor } from './permissions'
 import type { Member } from './types'
 import { useMemberActions } from './use-member-actions'
+import { pluralizar } from '@/lib/pluralizar'
 
 /** Desativar em duas etapas: o que a pessoa tem hoje e, se houver carteira, para quem passar */
 export function DeactivateMemberDialog({
@@ -87,7 +88,7 @@ export function DeactivateMemberDialog({
                   <p className="mt-0.5 font-medium">{portfolioText(summary)}</p>
                   {summary.metasAtivas > 0 && (
                     <p className="mt-0.5 text-xs text-muted-foreground">
-                      {summary.metasAtivas} {summary.metasAtivas === 1 ? 'meta ativa' : 'metas ativas'} (ficam no nome dela)
+                      {pluralizar(summary.metasAtivas, 'meta ativa', 'metas ativas')} (ficam no nome dela)
                     </p>
                   )}
                 </>

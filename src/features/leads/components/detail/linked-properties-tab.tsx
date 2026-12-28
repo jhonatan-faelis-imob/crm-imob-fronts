@@ -10,11 +10,14 @@ export function LinkedPropertiesTab({
   suggestions,
   onLink,
   onUnlink,
+  onCreateProperty,
 }: {
   linkedProperties: Property[]
   suggestions: Property[]
   onLink: (property: Property) => void
   onUnlink: (propertyId: string) => void
+  /** Cadastro de imóvel aberto pelo "Vincular imóvel" vazio; o novo já entra vinculado */
+  onCreateProperty: (kind: 'empreendimento' | 'revenda') => void
 }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
 
@@ -96,6 +99,10 @@ export function LinkedPropertiesTab({
         onLink={(property) => {
           handleLink(property)
           setIsDialogOpen(false)
+        }}
+        onCreate={(kind) => {
+          setIsDialogOpen(false)
+          onCreateProperty(kind)
         }}
       />
     </div>

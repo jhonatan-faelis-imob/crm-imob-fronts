@@ -1,4 +1,5 @@
 import type { BillingInfo, Plan, SubscribeBillingType } from '@/services/billing.service'
+import { pluralizar } from '@/lib/pluralizar'
 
 // Regras puras da tela de assinatura (as mesmas do backend: plans.config.ts)
 
@@ -30,7 +31,7 @@ export function seatsShortfall(activeUsers: number, seats: number) {
 export function shortfallMessage(activeUsers: number, seats: number) {
   const missing = seatsShortfall(activeUsers, seats)
   if (missing === 0) return null
-  return `Você tem ${activeUsers} usuários ativos. Desative ${missing === 1 ? '1 usuário' : `${missing} usuários`} antes ou escolha mais usuários.`
+  return `Você tem ${pluralizar(activeUsers, 'usuário ativo', 'usuários ativos')}. Desative ${pluralizar(missing, 'usuário', 'usuários')} antes ou escolha mais usuários.`
 }
 
 /** Dados de cobrança que faltam para assinar (o backend confere de novo) */

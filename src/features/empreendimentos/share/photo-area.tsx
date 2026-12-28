@@ -1,5 +1,6 @@
 import { Building2, Home, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { pluralizar } from '@/lib/pluralizar'
 
 // Área da foto do "Ver imóvel" e da página pública. Sem fotos: painel em gradiente com o ícone do tipo.
 // Com fotos (próxima etapa): carrossel por deslizar, só com CSS (scroll-snap), funciona também no servidor.
@@ -43,7 +44,7 @@ export function PhotoArea({
       )}
       {photos.length > 1 && (
         <span className="absolute bottom-3 right-3 rounded-full bg-ink/60 px-2.5 py-1 text-xs font-medium text-paper">
-          {photos.length} fotos
+          {pluralizar(photos.length, 'foto', 'fotos')}
         </span>
       )}
       {badge && <div className="absolute left-3 top-3">{badge}</div>}

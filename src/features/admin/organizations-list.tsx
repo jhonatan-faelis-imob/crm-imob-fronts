@@ -3,6 +3,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { formatDateTime, formatDay, formatMoney, STATUS_META } from '@/features/assinatura/constants'
 import { cn } from '@/lib/utils'
 import type { AdminOrganizationRow } from '@/services/admin.service'
+import { pluralizar } from '@/lib/pluralizar'
 
 function StatusBadge({ status }: { status: AdminOrganizationRow['subscriptionStatus'] }) {
   const meta = STATUS_META[status]
@@ -71,7 +72,7 @@ export function OrganizationsList({
                   <StatusBadge status={row.subscriptionStatus} />
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  {row.planName} · {row.activeUsers}/{row.seats} usuários · {formatMoney(row.monthlyPrice)}
+                  {row.planName} · {row.activeUsers}/{pluralizar(row.seats, 'usuário', 'usuários')} · {formatMoney(row.monthlyPrice)}
                 </p>
                 <p className="text-xs text-muted-foreground">
                   Vence {formatDay(dueDate(row))} · Último acesso {formatDateTime(row.lastAccessAt)}

@@ -4,6 +4,7 @@ import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-q
 import { toast } from '@/components/ui/toast'
 import { teamsService, type TeamMembersChange } from '@/services/teams.service'
 import { apiErrorMessage } from './api'
+import { pluralizar } from '@/lib/pluralizar'
 
 /** Depois de qualquer ação de estrutura: users, teams e o detalhe da equipe */
 export function invalidateTeamStructure(queryClient: QueryClient, teamId?: string) {
@@ -42,7 +43,7 @@ export function useTeamActions() {
       invalidateTeamStructure(queryClient, teamId)
       const added = change.addUserIds?.length ?? 0
       const removed = change.removeUserIds?.length ?? 0
-      const fallback = added > 0 ? `${added} ${added === 1 ? 'pessoa adicionada' : 'pessoas adicionadas'}` : 'Removido da equipe'
+      const fallback = added > 0 ? `${pluralizar(added, 'pessoa adicionada', 'pessoas adicionadas')}` : 'Removido da equipe'
       toast.add({ title: successTitle ?? (removed > 0 && added === 0 ? 'Removido da equipe' : fallback), type: 'success' })
     },
     onError: (error, { teamId }) => {

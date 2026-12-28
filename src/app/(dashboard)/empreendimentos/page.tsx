@@ -1,8 +1,8 @@
 'use client'
 
-import { Suspense, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Building2, Plus } from 'lucide-react'
+import { Archive, Building2, Plus, SearchX } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Property, PropertyKind } from '@/types'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -21,6 +21,11 @@ import { PropertyViewer } from '@/features/empreendimentos/components/property-v
 import { PropertyListView } from '@/features/empreendimentos/property-list-view'
 import { mapApiPropertyToProperty, mapDevelopmentFormToDto, type ApiProperty } from '@/features/empreendimentos/api'
 import { apiErrorDetails } from '@/features/empreendimentos/portal/use-portal-config'
+import { pluralizar } from '@/lib/pluralizar'
+import { InactivePropertiesList } from '@/features/empreendimentos/inactive-properties-list'
+import { hasRoleAtLeast } from '@/features/equipe/permissions'
+import { useHydrated } from '@/lib/use-hydrated'
+import { useAuthStore } from '@/store/auth.store'
 
 // Mensagem da API e, no 400 dos portais, a lista do que falta
 function describeError(error: unknown) {
@@ -49,11 +54,19 @@ export default function EmpreendimentosPage() {
 }
 
 function EmpreendimentosContent() {
-  const [kind, setKind] = useState<PropertyKind>('empreendimento')
+  const searchParams = useSearchParams()
+  // ?novo=empreendimento|revenda (ex.: "Cadastrar imóvel" do Vincular imóvel) abre o cadastro uma vez
+  const [newRequest] = useState(() => searchParams.get('novo'))
+  const [kind, setKind] = useState<PropertyKind>(newRequest === 'revenda' ? 'revenda' : 'empreendimento')
   const [viewMode, setViewMode] = useState<ViewMode>('grid')
   const [filters, setFilters] = useState<PropertyFilters>(defaultPropertyFilters)
-  const [isDevelopmentDialogOpen, setIsDevelopmentDialogOpen] = useState(false)
-  const [isPropertyDialogOpen, setIsPropertyDialogOpen] = useState(false)
+  const [isDevelopmentDialogOpen, setIsDevelopmentDialogOpen] = useState(newRequest === 'empreendimento')
+  const [isPropertyDialogOpen, setIsPropertyDialogOpen] = useState(newRequest === 'revenda')
+  // Filtro "Desativados": lista própria, com Restaurar (coordenador ou superior, como o desativar)
+  const [showInactive, setShowInactive] = useState(false)
+  const isHydrated = useHydrated()
+  const role = useAuthStore((state) => state.user?.role)
+  const canRestore = isHydrated && hasRoleAtLeast(role, 'coordenador')
   const [editingDevelopment, setEditingDevelopment] = useState<Property | undefined>(undefined)
   const [editingProperty, setEditingProperty] = useState<Property | undefined>(undefined)
   const [propertyInitialTab, setPropertyInitialTab] = useState(0)
@@ -126,7 +139,11 @@ function EmpreendimentosContent() {
 
   // ?abrir=<id> (vindo do simulador) abre o imóvel uma vez; fechar limpa a URL
   const router = useRouter()
-  const requestedId = useSearchParams().get('abrir')
+  const requestedId = searchParams.get('abrir')
+  // Já abriu o cadastro pedido por ?novo=: tira da URL para não reabrir ao recarregar
+  useEffect(() => {
+    if (newRequest) router.replace('/empreendimentos')
+  }, [newRequest, router])
   const [handledId, setHandledId] = useState<string | null>(null)
   const requested =
     requestedId && requestedId !== handledId ? allProperties.find((property) => property.id === requestedId) : undefined
@@ -248,12 +265,24 @@ function EmpreendimentosContent() {
             {isLoading
               ? 'Carregando...'
               : kind === 'empreendimento'
-                ? `${filteredDevelopments.length} empreendimentos`
-                : `${filteredProperties.length} imóveis`}
+                ? pluralizar(filteredDevelopments.length, 'empreendimento', 'empreendimentos')
+                : pluralizar(filteredProperties.length, 'imóvel', 'imóveis')}
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowInactive((current) => !current)}
+            aria-pressed={showInactive}
+            aria-label="Desativados"
+            className={`inline-flex h-11 items-center justify-center gap-2 rounded-[8px] border-[0.5px] px-3 text-sm font-medium transition-colors sm:h-10 ${
+              showInactive ? 'border-brand bg-line text-brand' : 'border-line bg-paper text-muted-foreground hover:bg-canvas'
+            }`}
+          >
+            <Archive className="h-4 w-4" />
+            <span className="hidden sm:inline">Desativados</span>
+          </button>
           <div className="flex items-center gap-1 rounded-[8px] border-[0.5px] border-line bg-paper p-1">
             <button
               type="button"
@@ -286,65 +315,79 @@ function EmpreendimentosContent() {
         </div>
       </div>
 
-      <FiltersBar
-        kind={kind}
-        filters={filters}
-        onChange={setFilters}
-        viewMode={viewMode}
-        onViewModeChange={setViewMode}
-        cities={cities ?? []}
-        citiesLoading={isCitiesLoading}
-      />
-
-      {isLoading ? (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <Skeleton key={i} className="h-64 rounded-[16px]" />
-          ))}
-        </div>
-      ) : isEmptyForKind ? (
-        <EmptyState
-          icon={<Building2 className="h-6 w-6" />}
-          title={kind === 'empreendimento' ? 'Nenhum empreendimento cadastrado' : 'Nenhum imóvel cadastrado'}
-          description="Cadastre o primeiro imóvel do portfólio para começar a vincular leads e registrar vendas."
-          action={{ label: 'Cadastrar primeiro imóvel', onClick: openNewDialog }}
-        />
-      ) : kind === 'empreendimento' ? (
-        <div className="space-y-4">
-          {filteredDevelopments.map((development) => (
-            <DevelopmentCard
-              key={development.id}
-              development={development}
-              onView={() => setViewingId(development.id)}
-              onEdit={() => {
-                setEditingDevelopment(development)
-                setIsDevelopmentDialogOpen(true)
-              }}
-              onDeactivate={() => deactivateProperty.mutate(development.id)}
-            />
-          ))}
-        </div>
-      ) : viewMode === 'grid' ? (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredProperties.map((property) => (
-            <PropertyCard
-              key={property.id}
-              property={property}
-              onView={() => setViewingId(property.id)}
-              onEdit={() => openProperty(property)}
-              onOpenPortal={() => openProperty(property, PORTAL_TAB_INDEX)}
-              onDeactivate={() => deactivateProperty.mutate(property.id)}
-            />
-          ))}
-        </div>
+      {showInactive ? (
+        <InactivePropertiesList canRestore={canRestore} onBack={() => setShowInactive(false)} />
       ) : (
-        <PropertyListView
-          properties={filteredProperties}
-          onView={(property) => setViewingId(property.id)}
-          onEdit={(property) => openProperty(property)}
-          onOpenPortal={(property) => openProperty(property, PORTAL_TAB_INDEX)}
-          onDeactivate={(property) => deactivateProperty.mutate(property.id)}
-        />
+        <>
+          <FiltersBar
+            kind={kind}
+            filters={filters}
+            onChange={setFilters}
+            viewMode={viewMode}
+            onViewModeChange={setViewMode}
+            cities={cities ?? []}
+            citiesLoading={isCitiesLoading}
+          />
+
+          {isLoading ? (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <Skeleton key={i} className="h-64 rounded-[16px]" />
+              ))}
+            </div>
+          ) : isEmptyForKind ? (
+            <EmptyState
+              icon={<Building2 className="h-6 w-6" />}
+              title={kind === 'empreendimento' ? 'Nenhum empreendimento cadastrado' : 'Nenhum imóvel cadastrado'}
+              description="Cadastre o primeiro imóvel do portfólio para começar a vincular leads e registrar vendas."
+              action={{ label: 'Cadastrar primeiro imóvel', onClick: openNewDialog }}
+            />
+          ) : (kind === 'empreendimento' ? filteredDevelopments : filteredProperties).length === 0 ? (
+            // Há imóveis, mas nenhum passa nos filtros: nunca uma lista vazia sem saída
+            <EmptyState
+              icon={<SearchX className="h-6 w-6" />}
+              title="Nenhum resultado com esses filtros"
+              description="Mude a busca ou os filtros para ver os imóveis cadastrados."
+              action={{ label: 'Limpar filtros', onClick: () => setFilters(defaultPropertyFilters) }}
+            />
+          ) : kind === 'empreendimento' ? (
+            <div className="space-y-4">
+              {filteredDevelopments.map((development) => (
+                <DevelopmentCard
+                  key={development.id}
+                  development={development}
+                  onView={() => setViewingId(development.id)}
+                  onEdit={() => {
+                    setEditingDevelopment(development)
+                    setIsDevelopmentDialogOpen(true)
+                  }}
+                  onDeactivate={() => deactivateProperty.mutate(development.id)}
+                />
+              ))}
+            </div>
+          ) : viewMode === 'grid' ? (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {filteredProperties.map((property) => (
+                <PropertyCard
+                  key={property.id}
+                  property={property}
+                  onView={() => setViewingId(property.id)}
+                  onEdit={() => openProperty(property)}
+                  onOpenPortal={() => openProperty(property, PORTAL_TAB_INDEX)}
+                  onDeactivate={() => deactivateProperty.mutate(property.id)}
+                />
+              ))}
+            </div>
+          ) : (
+            <PropertyListView
+              properties={filteredProperties}
+              onView={(property) => setViewingId(property.id)}
+              onEdit={(property) => openProperty(property)}
+              onOpenPortal={(property) => openProperty(property, PORTAL_TAB_INDEX)}
+              onDeactivate={(property) => deactivateProperty.mutate(property.id)}
+            />
+          )}
+        </>
       )}
 
       <PropertyViewer

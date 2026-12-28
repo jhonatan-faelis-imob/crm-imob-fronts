@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { CalendarCheck } from 'lucide-react'
+import { CalendarCheck, Plus, Zap } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -24,6 +24,7 @@ import {
   type MyDayFilter,
 } from '@/features/meu-dia/constants'
 import { useMyDayActions } from '@/features/meu-dia/use-my-day-actions'
+import { useQuickLeadStore } from '@/features/leads/quick-lead/quick-lead-store'
 import { CompleteTaskModal, type CompleteTaskData } from '@/features/tarefas/components/complete-task-modal'
 import { mapCompleteDataToDto } from '@/features/tarefas/api'
 import { useHydrated } from '@/lib/use-hydrated'
@@ -31,11 +32,12 @@ import { myDayService } from '@/services/my-day.service'
 import { usersService } from '@/services/users.service'
 import { useAuthStore } from '@/store/auth.store'
 import type { MyDayItem, MyDayLead, MyDayTask } from '@/types'
+import { pluralizar } from '@/lib/pluralizar'
 
 const VIEW_AS_ROLES = ['coordenador', 'gerente', 'diretor']
 
 function plural(amount: number, singular: string, pluralForm: string) {
-  return `${amount} ${amount === 1 ? singular : pluralForm}`
+  return pluralizar(amount, singular, pluralForm)
 }
 
 function formatToday() {
@@ -64,7 +66,15 @@ export default function MeuDiaPage() {
   // Cada abertura remonta o formulário limpo
   const [formSession, setFormSession] = useState(0)
 
+  const openQuickLead = useQuickLeadStore((state) => state.openQuickLead)
+  const requestFullForm = useQuickLeadStore((state) => state.requestFullForm)
   const canViewAs = isHydrated && !!user && VIEW_AS_ROLES.includes(user.role)
+
+  // "Novo lead" completo: a tela de Leads abre o formulário de 4 abas ao montar
+  function openFullLeadForm() {
+    requestFullForm()
+    router.push('/leads')
+  }
   const scope = viewedUserId || 'me'
 
   const { data: users } = useQuery<ApiUser[]>({
@@ -188,8 +198,27 @@ export default function MeuDiaPage() {
           )}
         </div>
 
+        <div className="flex flex-col gap-3 sm:items-end">
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={openQuickLead}
+              className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[8px] border-[1.5px] border-line bg-paper px-3 text-sm font-medium text-brand transition-colors hover:bg-canvas sm:h-10 sm:flex-none"
+            >
+              <Zap className="h-4 w-4" />
+              Cadastro rápido
+            </button>
+            <button
+              type="button"
+              onClick={openFullLeadForm}
+              className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[8px] bg-brand px-4 text-sm font-medium text-paper transition-colors hover:bg-ink sm:h-10 sm:flex-none"
+            >
+              <Plus className="h-4 w-4" />
+              Novo lead
+            </button>
+          </div>
         {canViewAs && (
-          <div className="sm:w-56">
+          <div className="w-full sm:w-56">
             <label htmlFor="view-as" className="text-[13px] font-medium text-brand">
               Ver como
             </label>
@@ -210,6 +239,7 @@ export default function MeuDiaPage() {
             </select>
           </div>
         )}
+        </div>
       </div>
 
       {doneToday && data && (
@@ -260,7 +290,7 @@ export default function MeuDiaPage() {
           icon={<CalendarCheck className="h-6 w-6" />}
           title="Tudo em dia 🎉"
           description="Você não tem pendências agora."
-          action={{ label: 'Novo lead', onClick: () => router.push('/leads') }}
+          action={{ label: 'Cadastro rápido de lead', onClick: openQuickLead }}
         />
       ) : (
         <div className="space-y-6">

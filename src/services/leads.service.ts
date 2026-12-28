@@ -29,6 +29,30 @@ export interface ArchiveLeadResponse {
   cancelledTasks?: number
 }
 
+export type LeadTimelineKind =
+  | 'interaction'
+  | 'stage_change'
+  | 'task_created'
+  | 'task_completed'
+  | 'property_linked'
+  | 'property_unlinked'
+  | 'sale_registered'
+  | 'sale_cancelled'
+  | 'lead_archived'
+  | 'lead_restored'
+  | 'lead_anonymized'
+
+export interface LeadTimelineEvent {
+  id: string
+  kind: LeadTimelineKind
+  occurredAt: string
+  actor: { id: string; name: string } | null
+  title: string
+  detail: string | null
+  interactionType?: string
+  interactionId?: string
+}
+
 export const leadsService = {
   findAll: async (params?: Record<string, string>) => {
     const { data } = await api.get('/leads', { params })
@@ -61,6 +85,21 @@ export const leadsService = {
   },
   archive: async (id: string): Promise<ArchiveLeadResponse> => {
     const { data } = await api.delete<ArchiveLeadResponse>(`/leads/${id}`)
+    return data
+  },
+  /** Volta o lead arquivado (as tarefas canceladas no arquivamento não voltam) */
+  restore: async (id: string) => {
+    const { data } = await api.patch(`/leads/${id}/restore`)
+    return data
+  },
+  /** Remoção por anonimização (só diretor). Não existe exclusão definitiva */
+  anonymize: async (id: string): Promise<{ id: string; cancelledTasks: number }> => {
+    const { data } = await api.post(`/leads/${id}/anonymize`)
+    return data
+  },
+  /** Linha do tempo completa: interações, etapas, tarefas, imóveis, vendas e arquivamento */
+  getTimeline: async (id: string): Promise<LeadTimelineEvent[]> => {
+    const { data } = await api.get<LeadTimelineEvent[]>(`/leads/${id}/timeline`)
     return data
   },
   analyzeAI: async (id: string) => {

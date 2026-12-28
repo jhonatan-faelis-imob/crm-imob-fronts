@@ -6,6 +6,7 @@ import { toast } from '@/components/ui/toast'
 import { documentsService, type ChecklistItemDto, type ChecklistItemUpdate } from '@/services/documents.service'
 import type { ChecklistItem, ChecklistStatus, LeadChecklist } from '@/types'
 import { invalidateDocumentQueries, summarizeItems } from './constants'
+import { pluralizar } from '@/lib/pluralizar'
 
 function apiMessage(error: unknown) {
   const message = isAxiosError(error) ? error.response?.data?.message : undefined
@@ -68,7 +69,7 @@ export function useLeadChecklist(leadId: string, enabled: boolean) {
       return patchItems((item) => (selected.has(item.id) ? { ...item, status } : item))
     },
     onSuccess: (_data, { ids }) =>
-      toast.add({ title: `${ids.length} ${ids.length === 1 ? 'documento atualizado' : 'documentos atualizados'}`, type: 'success' }),
+      toast.add({ title: `${pluralizar(ids.length, 'documento atualizado', 'documentos atualizados')}`, type: 'success' }),
     onError: (error, _variables, context) => {
       rollback(context)
       toast.add({ title: 'Não foi possível atualizar os documentos', description: apiMessage(error), type: 'error' })
@@ -108,7 +109,7 @@ export function useLeadChecklist(leadId: string, enabled: boolean) {
     onSuccess: ({ created }) =>
       toast.add({
         title: created
-          ? `${created} ${created === 1 ? 'documento novo entrou' : 'documentos novos entraram'} no checklist`
+          ? `${pluralizar(created, 'documento novo entrou', 'documentos novos entraram')} no checklist`
           : 'O checklist já está em dia com a lista da imobiliária',
         type: 'success',
       }),

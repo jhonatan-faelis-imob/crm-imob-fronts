@@ -1,6 +1,6 @@
 'use client'
 
-import { Search } from 'lucide-react'
+import { Building2, Home, Search } from 'lucide-react'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
@@ -15,11 +15,14 @@ export function LinkPropertyDialog({
   onOpenChange,
   excludeIds,
   onLink,
+  onCreate,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   excludeIds: string[]
   onLink: (property: Property) => void
+  /** Sem resultado: cadastra ali mesmo (o novo imóvel já entra vinculado) */
+  onCreate: (kind: 'empreendimento' | 'revenda') => void
 }) {
   const [query, setQuery] = useState('')
 
@@ -80,9 +83,32 @@ export function LinkPropertyDialog({
                 />
               ))}
               {results.length === 0 && (
-                <p className="rounded-[16px] border-[0.5px] border-dashed border-line p-6 text-center text-sm text-muted-foreground">
-                  Nenhum imóvel encontrado.
-                </p>
+                <div className="rounded-[16px] border-[0.5px] border-dashed border-line p-6 text-center">
+                  <p className="text-sm text-muted-foreground">
+                    {query.trim()
+                      ? 'Nenhum imóvel encontrado com essa busca.'
+                      : 'Nenhum imóvel disponível para vincular ainda.'}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">Cadastre agora: ele já entra vinculado a este lead.</p>
+                  <div className="mt-4 flex flex-col justify-center gap-2 sm:flex-row">
+                    <button
+                      type="button"
+                      onClick={() => onCreate('revenda')}
+                      className="inline-flex h-11 items-center justify-center gap-2 rounded-[8px] bg-brand px-4 text-sm font-medium text-paper transition-colors hover:bg-ink sm:h-10"
+                    >
+                      <Home className="h-4 w-4" />
+                      Cadastrar imóvel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onCreate('empreendimento')}
+                      className="inline-flex h-11 items-center justify-center gap-2 rounded-[8px] border-[1.5px] border-line px-4 text-sm font-medium text-brand transition-colors hover:bg-canvas sm:h-10"
+                    >
+                      <Building2 className="h-4 w-4" />
+                      Cadastrar empreendimento
+                    </button>
+                  </div>
+                </div>
               )}
             </>
           )}

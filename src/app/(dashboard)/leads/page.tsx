@@ -1,11 +1,13 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Columns3, List, Plus, SquareKanban, Workflow } from 'lucide-react'
+import { Archive, Columns3, List, Plus, SquareKanban, Users, Workflow, Zap } from 'lucide-react'
 import Link from 'next/link'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
 import { Skeleton } from '@/components/ui/skeleton'
+import { EmptyState } from '@/components/ui/empty-state'
+import { hasActiveFilters } from '@/features/leads/lead-filters'
 import { toast } from '@/components/ui/toast'
 import { canManageCadences } from '@/features/cadencias/constants'
 import { canManageFunnel } from '@/features/funil/constants'
@@ -14,10 +16,12 @@ import { FiltersBar, defaultLeadFilters, type LeadFilters } from '@/features/lea
 import { formatVgv, KanbanBoard } from '@/features/leads/components/kanban-board'
 import { PendingSalesBanner } from '@/features/leads/components/pending-sales-banner'
 import { LeadsListView } from '@/features/leads/list-view'
+import { ArchivedLeadsList } from '@/features/leads/archived-leads-list'
 import { NewLeadDialog, type LeadFormInitialValues } from '@/features/leads/new-lead-dialog'
 import { createdLeadToastTitle } from '@/features/leads/created-lead-toast'
 import { toCurrencyMaskValue } from '@/features/leads/lead-form/from-lead'
 import { useSimulationDraftStore } from '@/features/simulador/simulation-draft-store'
+import { useQuickLeadStore } from '@/features/leads/quick-lead/quick-lead-store'
 import {
   buildLeadsQueryParams,
   mapApiLeadToLead,
@@ -35,6 +39,7 @@ import { useDebouncedValue } from '@/lib/use-debounced-value'
 import { usersService } from '@/services/users.service'
 import { useHydrated } from '@/lib/use-hydrated'
 import { useAuthStore } from '@/store/auth.store'
+import { pluralizar } from '@/lib/pluralizar'
 
 type ViewMode = 'kanban' | 'list'
 
@@ -54,6 +59,8 @@ interface ApiUser {
 
 export default function LeadsPage() {
   const [view, setView] = useState<ViewMode>('kanban')
+  // Filtro "Arquivados": troca o quadro pela lista de arquivados (com Restaurar) e removidos
+  const [showArchived, setShowArchived] = useState(false)
   const [filters, setFilters] = useState<LeadFilters>(defaultLeadFilters)
   // "Cadastrar como lead" do simulador: o rascunho (só em memória) abre o formulário preenchido
   const [simulationPrefill] = useState<LeadFormInitialValues | undefined>(() => {
@@ -65,13 +72,18 @@ export default function LeadsPage() {
       ownResources: toCurrencyMaskValue(draft.ownResources),
     }
   })
-  const [isDialogOpen, setIsDialogOpen] = useState(simulationPrefill !== undefined)
+  // Formulário completo pedido de outra tela (ex.: "Novo lead" do Meu dia)
+  const [fullFormRequested] = useState(() => useQuickLeadStore.getState().fullFormRequested)
+  const [isDialogOpen, setIsDialogOpen] = useState(simulationPrefill !== undefined || fullFormRequested)
+  const openQuickLead = useQuickLeadStore((state) => state.openQuickLead)
+  const clearFullFormRequest = useQuickLeadStore((state) => state.clearFullFormRequest)
   const [usePrefill, setUsePrefill] = useState(simulationPrefill !== undefined)
   const clearSimulationDraft = useSimulationDraftStore((state) => state.clearDraft)
   // Já foi para o estado local: o rascunho não pode reabrir o formulário numa próxima visita
   useEffect(() => {
     clearSimulationDraft()
-  }, [clearSimulationDraft])
+    clearFullFormRequest()
+  }, [clearSimulationDraft, clearFullFormRequest])
   const queryClient = useQueryClient()
   const isHydrated = useHydrated()
   const user = useAuthStore((state) => state.user)
@@ -146,7 +158,7 @@ export default function LeadsPage() {
             <p className="mt-1 text-sm text-muted-foreground">Carregando...</p>
           ) : (
             <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
-              <span>{leads.length} leads</span>
+              <span>{pluralizar(leads.length, 'lead', 'leads')}</span>
               {totalVgv > 0 && (
                 <>
                   <span>·</span>
@@ -157,7 +169,7 @@ export default function LeadsPage() {
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {showFunnel && (
             <Link
               href="/funil"
@@ -177,6 +189,18 @@ export default function LeadsPage() {
               Cadências
             </Link>
           )}
+          <button
+            type="button"
+            onClick={() => setShowArchived((current) => !current)}
+            aria-pressed={showArchived}
+            aria-label="Arquivados"
+            className={`inline-flex h-11 items-center justify-center gap-2 rounded-[8px] border-[0.5px] px-3 text-sm font-medium transition-colors sm:h-10 ${
+              showArchived ? 'border-brand bg-line text-brand' : 'border-line bg-paper text-muted-foreground hover:bg-canvas'
+            }`}
+          >
+            <Archive className="h-4 w-4" />
+            <span className="hidden sm:inline">Arquivados</span>
+          </button>
           <div className="flex items-center gap-1 rounded-[8px] border-[0.5px] border-line bg-paper p-1">
             <button
               type="button"
@@ -202,6 +226,15 @@ export default function LeadsPage() {
 
           <button
             type="button"
+            onClick={openQuickLead}
+            aria-label="Cadastro rápido"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-[8px] border-[1.5px] border-line bg-paper px-3 text-sm font-medium text-brand transition-colors hover:bg-canvas sm:h-auto sm:py-2"
+          >
+            <Zap className="h-4 w-4" />
+            <span className="hidden sm:inline">Cadastro rápido</span>
+          </button>
+          <button
+            type="button"
             onClick={() => setIsDialogOpen(true)}
             className="inline-flex items-center justify-center gap-2 rounded-[8px] bg-brand px-4 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-ink"
           >
@@ -213,24 +246,44 @@ export default function LeadsPage() {
 
       <PendingSalesBanner />
 
-      <FiltersBar
-        filters={filters}
-        onChange={setFilters}
-        brokers={brokerOptions}
-        properties={propertyOptions}
-        propertiesLoading={propertiesLoading}
-      />
-
-      {isLoading ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <Skeleton key={i} className="h-40 rounded-[16px]" />
-          ))}
-        </div>
-      ) : view === 'kanban' ? (
-        <KanbanBoard leads={leads} />
+      {showArchived ? (
+        <ArchivedLeadsList onBack={() => setShowArchived(false)} />
       ) : (
-        <LeadsListView leads={leads} />
+        <>
+          <FiltersBar
+            filters={filters}
+            onChange={setFilters}
+            brokers={brokerOptions}
+            properties={propertyOptions}
+            propertiesLoading={propertiesLoading}
+          />
+
+          {isLoading ? (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <Skeleton key={i} className="h-40 rounded-[16px]" />
+              ))}
+            </div>
+          ) : leads.length === 0 && hasActiveFilters(filters) ? (
+            <EmptyState
+              icon={<Users className="h-6 w-6" />}
+              title="Nenhum lead com esses filtros"
+              description="Mude a busca ou os filtros, ou veja os arquivados."
+              action={{ label: 'Limpar filtros', onClick: () => setFilters(defaultLeadFilters) }}
+            />
+          ) : leads.length === 0 ? (
+            <EmptyState
+              icon={<Users className="h-6 w-6" />}
+              title="Nenhum lead ainda"
+              description="Cadastre o primeiro com nome e telefone: ele entra no funil e ganha as tarefas de acompanhamento."
+              action={{ label: 'Cadastro rápido', onClick: openQuickLead }}
+            />
+          ) : view === 'kanban' ? (
+            <KanbanBoard leads={leads} />
+          ) : (
+            <LeadsListView leads={leads} />
+          )}
+        </>
       )}
 
       <NewLeadDialog

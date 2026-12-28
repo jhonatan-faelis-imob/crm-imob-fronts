@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { formatCurrency, getInitials } from '@/lib/utils'
 import type { Member, TeamWithMetrics } from './types'
+import { pluralizar } from '@/lib/pluralizar'
 
 const MAX_VISIBLE_AVATARS = 4
 
@@ -95,7 +96,7 @@ export function TeamCard({
 
       <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
         <Users className="h-3.5 w-3.5" />
-        {activeBrokersCount} corretor{activeBrokersCount === 1 ? '' : 'es'}
+        {pluralizar(activeBrokersCount, 'corretor', 'corretores')}
       </div>
 
       <div>

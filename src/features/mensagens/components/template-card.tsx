@@ -1,6 +1,7 @@
 import { Pencil, Trash2 } from 'lucide-react'
 import type { MessageTemplate } from '@/types'
 import { templateTypeMeta } from '../constants'
+import { pluralizar } from '@/lib/pluralizar'
 
 const iconButtonClassName = 'flex h-11 w-11 items-center justify-center rounded-[8px] transition-colors'
 
@@ -57,7 +58,7 @@ export function TemplateCard({
 
       <p className="mt-3 line-clamp-3 flex-1 break-words text-sm text-muted-foreground">{template.content}</p>
       <p className="mt-3 text-xs text-muted-foreground">
-        Usado {template.usageCount} {template.usageCount === 1 ? 'vez' : 'vezes'}
+        Usado {pluralizar(template.usageCount, 'vez', 'vezes')}
       </p>
     </div>
   )

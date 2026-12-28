@@ -2,6 +2,7 @@
 
 import { CircleCheckBig, CircleDashed, CircleAlert, ChevronRight } from 'lucide-react'
 import type { PortalReadiness, PortalReadinessKey } from '../portal/types'
+import { pluralizar } from '@/lib/pluralizar'
 
 // Checklist "Pronto para os portais", vindo de POST /properties/portal-readiness
 export function ReadinessCard({
@@ -34,7 +35,7 @@ export function ReadinessCard({
               : { backgroundColor: '#FFF7E0', color: '#B45309' }
           }
         >
-          {readiness.ready ? 'Tudo certo' : `Faltam ${pending} ${pending === 1 ? 'item' : 'itens'}`}
+          {readiness.ready ? 'Tudo certo' : `Faltam ${pluralizar(pending, 'item', 'itens')}`}
         </span>
       </div>
 

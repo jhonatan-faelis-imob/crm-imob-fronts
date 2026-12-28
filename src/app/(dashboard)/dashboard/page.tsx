@@ -1,6 +1,8 @@
 'use client'
 
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useQuickLeadStore } from '@/features/leads/quick-lead/quick-lead-store'
 import { toLocalISODate } from '@/lib/date'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -18,6 +20,7 @@ import {
   Trophy,
   ArrowRight,
   Building2,
+  Zap,
   type LucideIcon,
 } from 'lucide-react'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -28,6 +31,7 @@ import { reportsService } from '@/services/reports.service'
 import { tasksService } from '@/services/tasks.service'
 import { funnelStagesService } from '@/services/funnel-stages.service'
 import { propertiesService } from '@/services/properties.service'
+import { pluralizar } from '@/lib/pluralizar'
 
 interface DashboardData {
   totalLeads: number
@@ -181,6 +185,45 @@ function RankingCard({
   )
 }
 
+// Conta nova, sem nenhum lead: o primeiro passo, em vez de um painel cheio de zeros
+function FirstStepsCard() {
+  const router = useRouter()
+  const openQuickLead = useQuickLeadStore((state) => state.openQuickLead)
+  const requestFullForm = useQuickLeadStore((state) => state.requestFullForm)
+
+  return (
+    <div className="rounded-[16px] border-[0.5px] border-line bg-paper p-5 lg:p-6">
+      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Primeiro passo</p>
+      <h2 className="mt-1 text-[20px] font-semibold text-brand">Cadastre seu primeiro lead</h2>
+      <p className="mt-1 max-w-xl text-sm text-muted-foreground">
+        Com nome e telefone o lead já entra no funil e ganha as tarefas de acompanhamento. Funil, metas e alertas deste
+        painel começam a aparecer a partir daí.
+      </p>
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+        <button
+          type="button"
+          onClick={openQuickLead}
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-[8px] bg-brand px-4 text-sm font-medium text-paper transition-colors hover:bg-ink sm:h-10"
+        >
+          <Zap className="h-4 w-4" />
+          Cadastrar primeiro lead
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            requestFullForm()
+            router.push('/leads')
+          }}
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-[8px] border-[1.5px] border-line px-4 text-sm font-medium text-brand transition-colors hover:bg-canvas sm:h-10"
+        >
+          <Plus className="h-4 w-4" />
+          Cadastro completo
+        </button>
+      </div>
+    </div>
+  )
+}
+
 export default function DashboardPage() {
   const { startDate, endDate } = monthRange()
   const currentMonthLabel = new Intl.DateTimeFormat('pt-BR', { month: 'long' }).format(new Date())
@@ -222,13 +265,13 @@ export default function DashboardPage() {
 
   const alerts = [
     dashboard && dashboard.leadsWithoutContact > 0
-      ? `${dashboard.leadsWithoutContact} lead${dashboard.leadsWithoutContact > 1 ? 's' : ''} sem contato no prazo (3 dias, ou 2 em Simulação, Agendamento e Negociação)`
+      ? `${pluralizar(dashboard.leadsWithoutContact, 'lead', 'leads')} sem contato no prazo (3 dias, ou 2 em Simulação, Agendamento e Negociação)`
       : null,
     dashboard && dashboard.overdueTasks > 0
-      ? `${dashboard.overdueTasks} tarefa${dashboard.overdueTasks > 1 ? 's' : ''} vencida${dashboard.overdueTasks > 1 ? 's' : ''}`
+      ? pluralizar(dashboard.overdueTasks, 'tarefa vencida', 'tarefas vencidas')
       : null,
     taskSummary && taskSummary.overdue > 0
-      ? `Você tem ${taskSummary.overdue} tarefa${taskSummary.overdue > 1 ? 's' : ''} pesso${taskSummary.overdue > 1 ? 'ais' : 'al'} vencida${taskSummary.overdue > 1 ? 's' : ''}`
+      ? `Você tem ${pluralizar(taskSummary.overdue, 'tarefa pessoal vencida', 'tarefas pessoais vencidas')}`
       : null,
   ].filter((alert): alert is string => alert !== null)
 
@@ -284,6 +327,8 @@ export default function DashboardPage() {
           Novo lead
         </Link>
       </div>
+
+      {dashboard && dashboard.totalLeads === 0 && <FirstStepsCard />}
 
       {alerts.length > 0 && (
         <div className="rounded-[16px] border-[0.5px] border-[#FECDD3] bg-line p-5">
@@ -444,7 +489,7 @@ export default function DashboardPage() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-brand">{property.name}</p>
                     <p className="text-xs text-muted-foreground">
-                      {property.units} unidade{property.units !== 1 ? 's' : ''} · {formatCurrency(property.vgv)}
+                      {pluralizar(property.units, 'unidade', 'unidades')} · {formatCurrency(property.vgv)}
                     </p>
                   </div>
                 </div>

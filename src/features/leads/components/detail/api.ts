@@ -1,7 +1,6 @@
 import type { ApiProperty } from '@/features/empreendimentos/api'
 import { mapApiPropertyToProperty } from '@/features/empreendimentos/api'
-import type { Interaction, Property, TaskType } from '@/types'
-import type { TimelineEntry } from './types'
+import type { Property } from '@/types'
 
 export interface ApiInteraction {
   id: string
@@ -13,31 +12,6 @@ export interface ApiInteraction {
   occurredAt: string
   createdAt: string
   user?: { id: string; name: string; avatarUrl: string | null } | null
-}
-
-export function mapApiInteractionToInteraction(interaction: ApiInteraction): Interaction {
-  return {
-    id: interaction.id,
-    organizationId: interaction.organizationId,
-    leadId: interaction.leadId,
-    userId: interaction.userId,
-    userName: interaction.user?.name ?? 'Sistema',
-    type: interaction.type as TaskType,
-    notes: interaction.notes,
-    occurredAt: interaction.occurredAt,
-    createdAt: interaction.createdAt,
-  }
-}
-
-export function interactionToTimelineEntry(interaction: Interaction): TimelineEntry {
-  return {
-    kind: 'interaction',
-    id: interaction.id,
-    type: interaction.type,
-    userName: interaction.userName,
-    notes: interaction.notes,
-    occurredAt: interaction.occurredAt,
-  }
 }
 
 export interface ApiLeadProperty {

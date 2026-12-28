@@ -1,5 +1,16 @@
 import { useState } from 'react'
-import { Columns3, CreditCard, FileCheck, MessageSquareText, Plug, ShieldCheck, UsersRound, Workflow, type LucideIcon } from 'lucide-react'
+import {
+  Columns3,
+  CreditCard,
+  FileCheck,
+  MessageSquareText,
+  Plug,
+  ShieldCheck,
+  UserPlus,
+  UsersRound,
+  Workflow,
+  type LucideIcon,
+} from 'lucide-react'
 import { canManageCadences } from '@/features/cadencias/constants'
 import { canManageDocuments } from '@/features/documentos/constants'
 import { canManageFunnel } from '@/features/funil/constants'
@@ -23,6 +34,8 @@ export const SETTINGS_NAV_ITEMS: SettingsNavItem[] = [
   { href: '/funil', label: 'Etapas do funil', icon: Columns3, canSee: (role) => canManageFunnel({ role }) },
   { href: '/cadencias', label: 'Cadências', icon: Workflow, canSee: (role) => canManageCadences({ role }) },
   { href: '/documentos', label: 'Documentos', icon: FileCheck, canSee: (role) => canManageDocuments({ role }) },
+  // Origem padrão do cadastro rápido (gerente ou superior, mesma regra do backend)
+  { href: '/origem-leads', label: 'Cadastro de leads', icon: UserPlus, canSee: (role) => canManageCadences({ role }) },
   { href: '/integracoes', label: 'Integrações', icon: Plug, canSee: (role) => canManageIntegrations({ role }) },
   { href: '/assinatura', label: 'Assinatura', icon: CreditCard, canSee: (role) => role === 'diretor' },
   { href: '/admin', label: 'Administração', icon: ShieldCheck, superAdminOnly: true },

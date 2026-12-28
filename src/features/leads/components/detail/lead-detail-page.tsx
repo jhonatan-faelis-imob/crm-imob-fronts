@@ -16,7 +16,7 @@ import { CompleteTaskModal, type CompleteTaskData } from '@/features/tarefas/com
 import { TaskDetailSheet } from '@/features/tarefas/components/task-detail-sheet'
 import { documentsService } from '@/services/documents.service'
 import { interactionsService } from '@/services/interactions.service'
-import { leadsService } from '@/services/leads.service'
+import { leadsService, type LeadTimelineEvent } from '@/services/leads.service'
 import { propertiesService } from '@/services/properties.service'
 import { simulationsService } from '@/services/simulations.service'
 import { tasksService } from '@/services/tasks.service'
@@ -29,18 +29,21 @@ import { NewLeadDialog } from '../../new-lead-dialog'
 import { useMoveLeadToStage } from '../../use-move-lead-to-stage'
 import { AiAnalysisDialog } from './ai-analysis-dialog'
 import { CadenceCard } from './cadence-card'
-import {
-  interactionToTimelineEntry,
-  mapApiInteractionToInteraction,
-  mapApiLeadPropertiesToProperties,
-} from './api'
+import { mapApiLeadPropertiesToProperties } from './api'
 import { DetailHeader } from './detail-header'
+import { AnonymizeLeadDialog } from './anonymize-lead-dialog'
+import { NewDevelopmentDialog } from '@/features/empreendimentos/new-development-dialog'
+import { NewPropertyDialog } from '@/features/empreendimentos/new-property-dialog'
+import { mapDevelopmentFormToDto } from '@/features/empreendimentos/api'
+import { useHydrated } from '@/lib/use-hydrated'
+import { useAuthStore } from '@/store/auth.store'
 import { LinkedPropertiesTab } from './linked-properties-tab'
 import { NewTaskDialog, type NewTaskFormValues } from './new-task-dialog'
 import { RegistrationDataTab } from './registration-data-tab'
 import { FinancialCard, NextTaskCard, ResponsibleCard, SummaryCard } from './sidebar-cards'
 import { TasksTab } from './tasks-tab'
 import { TimelineTab } from './timeline-tab'
+import { pluralizar } from '@/lib/pluralizar'
 
 const TABS = [
   { value: 'timeline', label: 'Timeline' },
@@ -55,13 +58,17 @@ const tabTriggerClassName =
 
 function archivedLeadToastTitle(cancelledTasks: number) {
   if (cancelledTasks === 0) return 'Lead arquivado'
-  return cancelledTasks === 1
-    ? 'Lead arquivado. 1 tarefa pendente foi cancelada.'
-    : `Lead arquivado. ${cancelledTasks} tarefas pendentes foram canceladas.`
+  return `Lead arquivado. ${pluralizar(cancelledTasks, 'tarefa pendente foi cancelada', 'tarefas pendentes foram canceladas')}.`
 }
 
 export function LeadDetailPage({ lead, apiLead }: { lead: Lead; apiLead: ApiLead }) {
   const router = useRouter()
+  const isHydrated = useHydrated()
+  // Remoção por anonimização: só diretor (o backend também confere)
+  const isDirector = useAuthStore((state) => state.user?.role === 'diretor') && isHydrated
+  const [isRemoveOpen, setIsRemoveOpen] = useState(false)
+  // "Cadastrar imóvel" do Vincular imóvel vazio: cadastra aqui mesmo e já vincula ao lead
+  const [creatingPropertyKind, setCreatingPropertyKind] = useState<'empreendimento' | 'revenda' | null>(null)
   const queryClient = useQueryClient()
   const { moveLead, markLost } = useMoveLeadToStage()
 
@@ -82,11 +89,32 @@ export function LeadDetailPage({ lead, apiLead }: { lead: Lead; apiLead: ApiLead
   })
   const brokerOptions = (brokers ?? []).filter((user) => user.role !== 'administrativo')
 
-  // Timeline e imóveis vinculados já vêm embutidos na resposta de GET /leads/:id — sem
-  // necessidade de outra requisição.
-  const timelineEntries = (apiLead.interactions ?? [])
-    .map(mapApiInteractionToInteraction)
-    .map(interactionToTimelineEntry)
+  // Linha do tempo completa (interações, etapas, tarefas, imóveis, vendas, arquivamento) numa chamada só.
+  // Invalidada por invalidateMyDayQueries (['lead-timeline']) depois de qualquer ação no lead
+  const {
+    data: timelineData,
+    isLoading: isTimelineLoading,
+    isError: isTimelineError,
+  } = useQuery({
+    queryKey: ['lead-timeline', lead.id],
+    queryFn: () => leadsService.getTimeline(lead.id),
+    meta: { silent: true },
+  })
+  // Sem o endpoint (API antiga no ar ou falha), cai nas interações que já vêm no GET /leads/:id, como antes
+  const timelineEvents: LeadTimelineEvent[] = isTimelineError
+    ? (apiLead.interactions ?? [])
+        .map((interaction) => ({
+          id: `interaction:${interaction.id}`,
+          kind: 'interaction' as const,
+          occurredAt: interaction.occurredAt,
+          actor: interaction.user ? { id: interaction.user.id, name: interaction.user.name } : null,
+          title: interaction.type,
+          detail: interaction.notes,
+          interactionType: interaction.type,
+          interactionId: interaction.id,
+        }))
+        .sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))
+    : (timelineData ?? [])
   const linkedProperties = mapApiLeadPropertiesToProperties(apiLead.properties ?? [])
 
   const { data: tasksData, isLoading: isTasksLoading } = useQuery<{ data: ApiTask[] }>({
@@ -184,6 +212,17 @@ export function LeadDetailPage({ lead, apiLead }: { lead: Lead; apiLead: ApiLead
     },
   })
 
+  const anonymizeLead = useMutation({
+    mutationFn: () => leadsService.anonymize(lead.id),
+    onSuccess: () => {
+      invalidateMyDayQueries(queryClient, lead.id)
+      setIsRemoveOpen(false)
+      toast.add({ title: 'Dados do lead removidos', description: 'Vendas, interações e histórico continuam.', type: 'success' })
+      router.push('/leads')
+    },
+    onError: () => toast.add({ title: 'Não foi possível remover o lead', type: 'error' }),
+  })
+
   const createInteraction = useMutation({
     mutationFn: (dto: Record<string, unknown>) => interactionsService.create(dto),
     onSuccess: () => invalidateLead(),
@@ -256,6 +295,20 @@ export function LeadDetailPage({ lead, apiLead }: { lead: Lead; apiLead: ApiLead
     },
   })
 
+  async function createAndLinkProperty(dto: Record<string, unknown>) {
+    try {
+      const created: { id: string } = await propertiesService.create(dto)
+      queryClient.invalidateQueries({ queryKey: ['properties'] })
+      await propertiesService.linkLead(created.id, lead.id)
+      invalidateLead()
+      toast.add({ title: 'Imóvel cadastrado e vinculado ao lead', type: 'success' })
+    } catch (error) {
+      toast.add({ title: 'Não foi possível cadastrar o imóvel', type: 'error' })
+      // O formulário continua aberto (o erro de código, se houver, aparece no próprio campo)
+      throw error
+    }
+  }
+
   const unlinkProperty = useMutation({
     mutationFn: (propertyId: string) => propertiesService.unlinkLead(propertyId, lead.id),
     onSuccess: () => {
@@ -319,7 +372,27 @@ export function LeadDetailPage({ lead, apiLead }: { lead: Lead; apiLead: ApiLead
         onTransfer={() => console.log('Transferir corretor', lead.id)}
         onMarkAsLost={() => markLost(lead)}
         onArchive={() => archiveLead.mutate()}
+        onRemove={isDirector ? () => setIsRemoveOpen(true) : undefined}
         onSelectStage={(stage) => moveLead(lead, stage)}
+      />
+      <NewPropertyDialog
+        open={creatingPropertyKind === 'revenda'}
+        onOpenChange={(open) => !open && setCreatingPropertyKind(null)}
+        onSubmitProperty={createAndLinkProperty}
+        brokers={brokerOptions}
+      />
+      <NewDevelopmentDialog
+        open={creatingPropertyKind === 'empreendimento'}
+        onOpenChange={(open) => !open && setCreatingPropertyKind(null)}
+        onSubmitDevelopment={(data) => createAndLinkProperty(mapDevelopmentFormToDto(data))}
+        brokers={brokerOptions}
+      />
+      <AnonymizeLeadDialog
+        open={isRemoveOpen}
+        onOpenChange={setIsRemoveOpen}
+        leadName={lead.name}
+        isPending={anonymizeLead.isPending}
+        onConfirm={() => anonymizeLead.mutate()}
       />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -348,7 +421,8 @@ export function LeadDetailPage({ lead, apiLead }: { lead: Lead; apiLead: ApiLead
 
             <TabsContent value="timeline" className="mt-4">
               <TimelineTab
-                entries={timelineEntries}
+                events={timelineEvents}
+                isLoading={isTimelineLoading}
                 isSaving={createInteraction.isPending}
                 onCreate={handleCreateInteraction}
                 onDelete={(id) => deleteInteraction.mutate(id)}
@@ -384,6 +458,7 @@ export function LeadDetailPage({ lead, apiLead }: { lead: Lead; apiLead: ApiLead
                 suggestions={suggestions}
                 onLink={(property) => linkProperty.mutate(property.id)}
                 onUnlink={(propertyId) => unlinkProperty.mutate(propertyId)}
+                onCreateProperty={setCreatingPropertyKind}
               />
             </TabsContent>
           </Tabs>

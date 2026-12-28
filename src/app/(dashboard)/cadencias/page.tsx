@@ -29,6 +29,7 @@ import { useIsMobile } from '@/lib/use-is-mobile'
 import { cadencesService, type ApplyExistingPreview } from '@/services/cadences.service'
 import { useAuthStore } from '@/store/auth.store'
 import type { CadenceStage, CadenceStep } from '@/types'
+import { pluralizar } from '@/lib/pluralizar'
 
 function apiMessage(error: unknown) {
   const message = isAxiosError(error) ? error.response?.data?.message : undefined
@@ -36,7 +37,7 @@ function apiMessage(error: unknown) {
 }
 
 function plural(count: number, singular: string, pluralText: string) {
-  return `${count} ${count === 1 ? singular : pluralText}`
+  return pluralizar(count, singular, pluralText)
 }
 
 function duplicateTitle(title: string) {
@@ -54,7 +55,7 @@ function StageHeader({ stage }: { stage: CadenceStage }) {
         className="shrink-0 rounded-full px-2 py-0.5 text-xs font-medium"
         style={{ backgroundColor: `${stage.color}26`, color: stage.color }}
       >
-        {activeCount} {activeCount === 1 ? 'ativo' : 'ativos'}
+        {pluralizar(activeCount, 'ativo', 'ativos')}
       </span>
     </div>
   )
@@ -257,6 +258,7 @@ export default function CadenciasPage() {
           icon={<Workflow className="h-6 w-6" />}
           title="Nenhuma etapa no funil"
           description="Crie as etapas do funil para configurar as tarefas automáticas de cada uma."
+          action={{ label: 'Criar etapas do funil', onClick: () => router.push('/funil') }}
         />
       ) : isMobile ? (
         <Accordion.Root multiple className="space-y-3">

@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, Columns3, Lock, Plus } from 'lucide-react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -22,6 +23,7 @@ import { useAuthStore } from '@/store/auth.store'
 const STAGES_KEY = ['funnel-stages']
 
 export default function FunilPage() {
+  const router = useRouter()
   const queryClient = useQueryClient()
   const isHydrated = useHydrated()
   const user = useAuthStore((state) => state.user)
@@ -130,6 +132,7 @@ export default function FunilPage() {
           icon={<Lock className="h-6 w-6" />}
           title="Sem acesso"
           description="Só coordenadores, gerentes e diretores editam as etapas do funil."
+          action={{ label: 'Voltar para Leads', onClick: () => router.push('/leads') }}
         />
       </div>
     )
@@ -154,6 +157,7 @@ export default function FunilPage() {
           icon={<Columns3 className="h-6 w-6" />}
           title="Nenhuma etapa no funil"
           description="Crie a primeira etapa para montar o Kanban."
+          action={canManage ? { label: 'Criar primeira etapa', onClick: () => openForm(null) } : undefined}
         />
       ) : (
         <StageList

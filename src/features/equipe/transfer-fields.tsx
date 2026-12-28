@@ -2,11 +2,12 @@ import type { PortfolioSummary, TransferKind } from '@/services/users.service'
 import { ROLE_META } from './constants'
 import { inputClassName, labelClassName } from './field'
 import type { Member } from './types'
+import { pluralizar } from '@/lib/pluralizar'
 
 const KIND_LABEL: Record<TransferKind, (summary: PortfolioSummary) => string> = {
-  leads: (summary) => `${summary.leadsAtivos} ${summary.leadsAtivos === 1 ? 'lead ativo' : 'leads ativos'}`,
-  tasks: (summary) => `${summary.tarefasPendentes} ${summary.tarefasPendentes === 1 ? 'tarefa pendente' : 'tarefas pendentes'}`,
-  properties: (summary) => `${summary.imoveis} ${summary.imoveis === 1 ? 'imóvel' : 'imóveis'}`,
+  leads: (summary) => `${pluralizar(summary.leadsAtivos, 'lead ativo', 'leads ativos')}`,
+  tasks: (summary) => `${pluralizar(summary.tarefasPendentes, 'tarefa pendente', 'tarefas pendentes')}`,
+  properties: (summary) => `${pluralizar(summary.imoveis, 'imóvel', 'imóveis')}`,
 }
 
 const KIND_COUNT: Record<TransferKind, (summary: PortfolioSummary) => number> = {

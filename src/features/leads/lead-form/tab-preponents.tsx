@@ -4,6 +4,8 @@ import { useFieldArray, useFormContext } from 'react-hook-form'
 import { PreponentForm } from './preponent-form'
 import { PREPONENT_RELATION_META } from './options'
 import type { LeadFormValues, PreponentInputValues } from './schema'
+import { pluralizar } from '@/lib/pluralizar'
+import { InfoHint } from '@/components/ui/info-hint'
 
 export function TabPreponents() {
   const { control } = useFormContext<LeadFormValues>()
@@ -17,12 +19,18 @@ export function TabPreponents() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">
-          {fields.length === 0
-            ? 'Nenhum preponente adicionado'
-            : `${fields.length} preponente${fields.length > 1 ? 's' : ''} adicionado${fields.length > 1 ? 's' : ''}`}
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-1">
+          <p className="text-sm text-muted-foreground">
+            {fields.length === 0
+              ? 'Nenhum preponente adicionado'
+              : pluralizar(fields.length, 'preponente adicionado', 'preponentes adicionados')}
+          </p>
+          <InfoHint label="O que são preponentes">
+            Preponentes são as pessoas que compõem renda com o cliente no financiamento (cônjuge, familiar ou
+            sócio). A renda delas soma na análise de crédito, e os documentos delas também são pedidos.
+          </InfoHint>
+        </div>
         {!isFormOpen && (
           <button
             type="button"

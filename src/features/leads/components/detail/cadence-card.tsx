@@ -16,6 +16,7 @@ import { cadencesService } from '@/services/cadences.service'
 import { useAuthStore } from '@/store/auth.store'
 import type { Task } from '@/types'
 import { formatDateTimeBR } from './format'
+import { pluralizar } from '@/lib/pluralizar'
 
 const secondaryButtonClassName =
   'inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-[8px] border-[0.5px] border-line px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-60 sm:h-10'
@@ -44,7 +45,7 @@ export function CadenceCard({
       invalidateCadenceQueries(queryClient, leadId)
       toast.add({
         title: created.length
-          ? `Criei ${created.length} ${created.length === 1 ? 'tarefa' : 'tarefas'} da cadência`
+          ? `Criei ${pluralizar(created.length, 'tarefa', 'tarefas')} da cadência`
           : 'A cadência já está aplicada',
         description: created.length ? undefined : 'Todos os passos da etapa já têm tarefa pendente.',
         type: 'success',

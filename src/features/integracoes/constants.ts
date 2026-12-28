@@ -6,6 +6,7 @@ import type {
   IntegrationProvider,
   IntegrationStatus,
 } from '@/services/integrations.service'
+import { pluralizar } from '@/lib/pluralizar'
 
 // Mesma regra do backend (@Roles('gerente')): gerente e diretor
 const MANAGE_ROLES = new Set(['gerente', 'diretor'])
@@ -50,11 +51,11 @@ export const EVENT_STATUS_META: Record<IntegrationEventStatus, { label: string; 
 export function timeAgo(iso: string, now = Date.now()) {
   const minutes = Math.max(0, Math.round((now - new Date(iso).getTime()) / 60_000))
   if (minutes < 1) return 'agora há pouco'
-  if (minutes < 60) return `há ${minutes} ${minutes === 1 ? 'minuto' : 'minutos'}`
+  if (minutes < 60) return `há ${pluralizar(minutes, 'minuto', 'minutos')}`
   const hours = Math.round(minutes / 60)
-  if (hours < 24) return `há ${hours} ${hours === 1 ? 'hora' : 'horas'}`
+  if (hours < 24) return `há ${pluralizar(hours, 'hora', 'horas')}`
   const days = Math.round(hours / 24)
-  return `há ${days} ${days === 1 ? 'dia' : 'dias'}`
+  return `há ${pluralizar(days, 'dia', 'dias')}`
 }
 
 export function formatDateTime(iso: string) {

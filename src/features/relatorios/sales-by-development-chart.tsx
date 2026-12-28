@@ -15,6 +15,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatCurrency } from '@/lib/utils'
 import type { DevelopmentSalesEntry } from './types'
+import { pluralizar } from '@/lib/pluralizar'
 
 function DevelopmentTooltip({ active, payload }: TooltipContentProps) {
   if (!active || !payload || payload.length === 0) return null
@@ -24,7 +25,7 @@ function DevelopmentTooltip({ active, payload }: TooltipContentProps) {
   return (
     <div className="rounded-[12px] border-[0.5px] border-line bg-paper p-3 shadow-lg">
       <p className="text-xs font-medium text-brand">{point.name}</p>
-      <p className="mt-1 text-sm font-semibold text-brand">{point.units} unidades</p>
+      <p className="mt-1 text-sm font-semibold text-brand">{pluralizar(point.units, 'unidade', 'unidades')}</p>
       <p className="text-xs text-muted-foreground">{formatCurrency(point.vgv)} em VGV</p>
     </div>
   )

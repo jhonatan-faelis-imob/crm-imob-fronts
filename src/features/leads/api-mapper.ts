@@ -71,6 +71,8 @@ export interface ApiLead {
   // Só vêm preenchidos na resposta de GET /leads/:id (detalhe) — findAll (lista) não inclui.
   interactions?: ApiInteraction[]
   properties?: ApiLeadProperty[]
+  /** Remoção por anonimização: só aparece no filtro Arquivados */
+  anonymizedAt?: string | null
 }
 
 const TERMINAL_STATUSES = new Set(['ganho', 'perdido'])

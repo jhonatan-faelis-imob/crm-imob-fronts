@@ -13,6 +13,8 @@ const AFFECTED_KEYS = [
   'dashboard',
   // Seção "Cadência" do detalhe do lead: lista as tarefas automáticas da etapa
   'cadence-lead',
+  // Aba Timeline do detalhe do lead (GET /leads/:id/timeline)
+  'lead-timeline',
 ]
 
 export function invalidateMyDayQueries(queryClient: QueryClient, leadId?: string) {

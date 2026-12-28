@@ -21,6 +21,7 @@ import type { LeadUrgency, MyDayItem, MyDayLead, MyDayTask } from '@/types'
 import { RETURN_OPTIONS, formatTaskDate, isDueByToday, returnDate } from '../constants'
 import { ItemRibbon, ReasonChips } from './item-parts'
 import { mensagemDiaNaoUtil, rotuloCurtoDiaNaoUtil, verificarDiaNaoUtil } from '@/lib/feriados'
+import { pluralizar } from '@/lib/pluralizar'
 
 const actionClassName =
   'inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-[8px] border-[0.5px] border-line text-sm font-medium text-muted-foreground transition-colors hover:bg-canvas sm:px-3'
@@ -29,7 +30,7 @@ const menuItemClassName = 'min-h-11 sm:min-h-8'
 function lastContactLabel(lead: MyDayLead, days: number | null) {
   if (!lead.lastContactAt || days === null) return 'Nunca contatado'
   if (days === 0) return 'Último contato hoje'
-  return `Último contato há ${days} ${days === 1 ? 'dia' : 'dias'}`
+  return `Último contato há ${pluralizar(days, 'dia', 'dias')}`
 }
 
 

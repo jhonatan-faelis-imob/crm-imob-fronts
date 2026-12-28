@@ -4,6 +4,7 @@ import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-q
 import { toast } from '@/components/ui/toast'
 import { usersService, type TransferKind, type TransferResult } from '@/services/users.service'
 import { apiErrorMessage, isSeatLimitError } from './api'
+import { pluralizar } from '@/lib/pluralizar'
 
 /** Depois de qualquer ação sobre um membro: pessoas, equipes, carteira (leads, tarefas, Meu dia) e assentos */
 export function invalidateMemberChanges(queryClient: QueryClient) {
@@ -14,9 +15,9 @@ export function invalidateMemberChanges(queryClient: QueryClient) {
 
 export function transferSummary(moved: TransferResult): string {
   const parts: string[] = []
-  if (moved.leads > 0) parts.push(`${moved.leads} ${moved.leads === 1 ? 'lead' : 'leads'}`)
-  if (moved.tasks > 0) parts.push(`${moved.tasks} ${moved.tasks === 1 ? 'tarefa' : 'tarefas'}`)
-  if (moved.properties > 0) parts.push(`${moved.properties} ${moved.properties === 1 ? 'imóvel' : 'imóveis'}`)
+  if (moved.leads > 0) parts.push(`${pluralizar(moved.leads, 'lead', 'leads')}`)
+  if (moved.tasks > 0) parts.push(`${pluralizar(moved.tasks, 'tarefa', 'tarefas')}`)
+  if (moved.properties > 0) parts.push(`${pluralizar(moved.properties, 'imóvel', 'imóveis')}`)
   return parts.length > 0 ? parts.join(', ') : 'nada para mover'
 }
 

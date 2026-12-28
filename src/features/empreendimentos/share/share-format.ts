@@ -1,3 +1,4 @@
+import { pluralizar } from '@/lib/pluralizar'
 // Funções puras de formatação, usadas no "Ver imóvel", no painel de compartilhar e na página pública /i/.
 // Sem React e sem browser: rodam também no servidor.
 
@@ -37,7 +38,7 @@ export function formatArea(value: number) {
 }
 
 function plural(count: number, singular: string, pluralForm: string) {
-  return `${count} ${count === 1 ? singular : pluralForm}`
+  return pluralizar(count, singular, pluralForm)
 }
 
 export interface SpecsInput {

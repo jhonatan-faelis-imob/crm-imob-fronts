@@ -11,11 +11,12 @@ import { leadSourceMeta } from './sources'
 import { resolveLeadStage, type ApiFunnelStage } from './api-mapper'
 import { useMoveLeadToStage } from './use-move-lead-to-stage'
 import { StagePopover } from './components/stage-popover'
+import { pluralizar } from '@/lib/pluralizar'
 
 function formatLastContact(lead: Lead) {
   const days = daysSince(lead.lastContactAt ?? lead.createdAt)
   if (days === 0) return 'Hoje'
-  return `Há ${days} dia${days > 1 ? 's' : ''}`
+  return `Há ${pluralizar(days, 'dia', 'dias')}`
 }
 
 export function LeadsListView({ leads }: { leads: Lead[] }) {

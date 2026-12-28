@@ -3,6 +3,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { getInitials } from '@/lib/utils'
 import { ROLE_META } from './constants'
 import type { Member, TeamWithMetrics } from './types'
+import { pluralizar } from '@/lib/pluralizar'
 
 export type HierarchyNode =
   | { kind: 'member'; key: string; member: Member; note?: string; children: HierarchyNode[] }
@@ -47,7 +48,7 @@ export function buildHierarchy(members: Member[], teams: TeamWithMetrics[]): Hie
       kind: 'group',
       key: 'sem-equipe',
       title: 'Sem equipe',
-      subtitle: `${withoutTeam.length} ${withoutTeam.length === 1 ? 'pessoa' : 'pessoas'}`,
+      subtitle: `${pluralizar(withoutTeam.length, 'pessoa', 'pessoas')}`,
       children: withoutTeam.map((member) => memberNode(member)),
     })
   }

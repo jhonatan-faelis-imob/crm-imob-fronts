@@ -2,6 +2,7 @@
 
 import { ProgressBar } from '@/features/metas/progress-bar'
 import type { LeadDocsSummary } from '@/types'
+import { pluralizar } from '@/lib/pluralizar'
 
 // docs nulo = o checklist nunca foi aberto (o GET da aba é que gera os itens)
 export function DocumentsCard({ docs, onOpen }: { docs: LeadDocsSummary | null; onOpen: () => void }) {
@@ -24,7 +25,7 @@ export function DocumentsCard({ docs, onOpen }: { docs: LeadDocsSummary | null; 
           <ProgressBar value={percent ?? 0} className="mt-3" />
           <p className="mt-2 text-xs text-muted-foreground">
             {docs.pendingRequired > 0
-              ? `${docs.pendingRequired} ${docs.pendingRequired === 1 ? 'obrigatório pendente' : 'obrigatórios pendentes'}`
+              ? `${pluralizar(docs.pendingRequired, 'obrigatório pendente', 'obrigatórios pendentes')}`
               : 'Nenhum obrigatório pendente'}
           </p>
         </>

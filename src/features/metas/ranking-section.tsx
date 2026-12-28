@@ -3,6 +3,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { formatCurrency, getInitials } from '@/lib/utils'
 import { ProgressBar } from './progress-bar'
 import type { RankingEntry } from './types'
+import { pluralizar } from '@/lib/pluralizar'
 
 export function RankingSection({ entries }: { entries: RankingEntry[] }) {
   return (
@@ -33,7 +34,7 @@ export function RankingSection({ entries }: { entries: RankingEntry[] }) {
                     </span>
                     {position === 1 && entry.vgv > 0 && <Trophy className="h-4 w-4 shrink-0 text-amber-500" />}
                   </div>
-                  <span className="text-xs text-muted-foreground">{entry.units} unidades</span>
+                  <span className="text-xs text-muted-foreground">{pluralizar(entry.units, 'unidade', 'unidades')}</span>
                 </div>
                 <div className="shrink-0 text-right">
                   <p className="text-sm font-semibold text-brand">
