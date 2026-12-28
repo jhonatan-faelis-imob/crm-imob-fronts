@@ -629,6 +629,11 @@ enum, renderizado com `style={{ backgroundColor, color }}` — não usa o compon
 - **Módulo:** `my-day` no backend (só leitura, sem tabela própria), `features/meu-dia` e `/meu-dia` no front. `GET /my-day`
   devolve `{ viewingUser, summary, items }` e `GET /my-day/summary` só o resumo, usado no badge do menu. O resumo conta
   todos os itens, não só os devolvidos.
+- **Filtro por motivo (chips):** `GET /my-day?reason=<código>` (um dos seis códigos da tabela abaixo) filtra a fila inteira no
+  servidor **antes** do `limit` (padrão 40, máximo 100), mantendo a ordem por pontuação; o `summary` é sempre de todos os itens
+  (contadores dos chips não mudam). No front, o chip entra na `queryKey` (`['my-day', scope, filtro, limit]`) e no parâmetro;
+  trocar de chip volta o limit para 40, e o "Carregar mais" usa o contador do chip ativo. Antes o filtro era só no cliente e
+  itens de pontuação menor (ex.: tarefa de hoje, 70) ficavam além dos 40 carregados.
 - **Limites:** todos em `src/modules/my-day/my-day.config.ts`. Dias sem contato: 3 no geral, 2 em Simulação, Agendamento e
   Negociação, 1 com urgência imediata. Primeiro contato: 60 minutos de carência. Máximo de 100 itens e 500 leads lidos.
 - **Pontuação** (`my-day.scoring.ts`): a maior entre os motivos, mais os bônus.

@@ -73,12 +73,14 @@ export default function MeuDiaPage() {
     enabled: canViewAs,
   })
 
+  // O motivo vai para a API: o filtro vale sobre a fila inteira, não só sobre o que já foi carregado
+  const reason = filter === 'todos' ? undefined : filter
   const { data, isLoading, isError, isFetching } = useQuery({
-    queryKey: ['my-day', scope, limit],
-    queryFn: () => myDayService.get({ limit, userId: viewedUserId || undefined }),
+    queryKey: ['my-day', scope, filter, limit],
+    queryFn: () => myDayService.get({ limit, userId: viewedUserId || undefined, reason }),
     staleTime: 60_000,
     refetchOnWindowFocus: true,
-    // Mantém a lista ao carregar mais, mas nunca mostra a de outro usuário
+    // Mantém a tela (e os contadores dos chips) ao carregar mais ou trocar de filtro, mas nunca mostra outro usuário
     placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[1] === scope ? previous : undefined),
   })
 
@@ -86,11 +88,14 @@ export default function MeuDiaPage() {
 
   const items = data?.items ?? []
   const counts = data?.summary.counts
+  const activeFilter = FILTERS.find((option) => option.value === filter) ?? FILTERS[0]
+  // Os itens já vêm filtrados do servidor; o filtro aqui só cobre a lista anterior enquanto a nova carrega
   const visibleItems =
-    filter === 'todos' ? items : items.filter((item) => item.reasons.some((reason) => reason.code === filter))
+    filter === 'todos' ? items : items.filter((item) => item.reasons.some((itemReason) => itemReason.code === filter))
   const isViewingOther = !!data && !!user && data.viewingUser.id !== user.id
   const doneToday = data?.summary.doneToday
-  const hasMore = !!counts && counts.total > items.length
+  // Total do filtro ativo vem do summary (calculado sobre todos os itens)
+  const hasMore = !!counts && counts[activeFilter.count] > items.length
   const canLoadMore = hasMore && limit < MAX_ITEMS
 
   function selectUser(id: string) {
@@ -223,7 +228,10 @@ export default function MeuDiaPage() {
                 key={option.value}
                 type="button"
                 aria-pressed={isActive}
-                onClick={() => setFilter(option.value)}
+                onClick={() => {
+                  setFilter(option.value)
+                  setLimit(PAGE_SIZE)
+                }}
                 className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border-[0.5px] px-3 text-sm font-medium transition-colors sm:min-h-9 ${
                   isActive
                     ? 'border-brand bg-brand text-paper'
@@ -247,7 +255,7 @@ export default function MeuDiaPage() {
         <p className="rounded-[16px] border-[0.5px] border-line bg-paper p-6 text-center text-sm text-danger">
           Não foi possível carregar o seu dia.
         </p>
-      ) : items.length === 0 ? (
+      ) : (counts?.total ?? items.length) === 0 ? (
         <EmptyState
           icon={<CalendarCheck className="h-6 w-6" />}
           title="Tudo em dia 🎉"
@@ -258,7 +266,7 @@ export default function MeuDiaPage() {
         <div className="space-y-6">
           {visibleItems.length === 0 && (
             <p className="rounded-[16px] border-[0.5px] border-line bg-paper p-6 text-center text-sm text-muted-foreground">
-              {canLoadMore ? 'Nenhum item neste filtro entre os carregados.' : 'Nenhum item neste filtro.'}
+              {isFetching ? 'Carregando...' : 'Nenhum item neste filtro.'}
             </p>
           )}
 

@@ -1,8 +1,9 @@
 import api from '@/lib/api'
-import type { MyDayResponse, MyDaySummary } from '@/types'
+import type { MyDayReasonCode, MyDayResponse, MyDaySummary } from '@/types'
 
 export const myDayService = {
-  get: async (params?: { limit?: number; userId?: string }) => {
+  // reason: só os itens com esse motivo, filtrados no servidor antes do limit (o summary continua sobre todos)
+  get: async (params?: { limit?: number; userId?: string; reason?: MyDayReasonCode }) => {
     const { data } = await api.get<MyDayResponse>('/my-day', { params })
     return data
   },
