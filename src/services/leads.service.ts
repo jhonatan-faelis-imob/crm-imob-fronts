@@ -23,6 +23,12 @@ export interface CreateLeadResponse {
   cadence?: CadenceResult
 }
 
+// DELETE /leads/:id devolve o lead mais quantas tarefas pendentes foram canceladas junto
+export interface ArchiveLeadResponse {
+  id: string
+  cancelledTasks?: number
+}
+
 export const leadsService = {
   findAll: async (params?: Record<string, string>) => {
     const { data } = await api.get('/leads', { params })
@@ -53,8 +59,8 @@ export const leadsService = {
     const { data } = await api.patch(`/leads/${id}/lost`, { lostReason })
     return data
   },
-  archive: async (id: string) => {
-    const { data } = await api.delete(`/leads/${id}`)
+  archive: async (id: string): Promise<ArchiveLeadResponse> => {
+    const { data } = await api.delete<ArchiveLeadResponse>(`/leads/${id}`)
     return data
   },
   analyzeAI: async (id: string) => {

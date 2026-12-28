@@ -1,4 +1,5 @@
 import { Pencil, Trash2 } from 'lucide-react'
+import { Skeleton } from '@/components/ui/skeleton'
 import { formatGoalValue, formatPercent, getGoalStatusBorderClass } from './calculations'
 import { GOAL_SCOPE_BADGE, GOAL_SCOPE_META } from './constants'
 import { PaceBadge } from './pace-badge'
@@ -17,7 +18,7 @@ export function GoalSummaryCard({
   onDelete?: () => void
 }) {
   const pct = goal.target > 0 ? (goal.realized / goal.target) * 100 : 0
-  const borderClass = getGoalStatusBorderClass(pct)
+  const borderClass = goal.isLoading ? '' : getGoalStatusBorderClass(pct)
   const scopeBadge = GOAL_SCOPE_BADGE[goal.scope]
 
   return (
@@ -55,20 +56,30 @@ export function GoalSummaryCard({
           </div>
         )}
       </div>
-      <p className="mt-2 text-[28px] font-semibold text-brand">
-        {formatGoalValue(goal.type, goal.realized)}
-      </p>
-      <p className="text-xs text-muted-foreground">de {formatGoalValue(goal.type, goal.target)}</p>
-      <div className="mt-3 flex items-center justify-between text-xs font-medium text-muted-foreground">
-        <span>Progresso</span>
-        <span className="flex items-center gap-1.5">
-          {goal.pace && <PaceBadge pace={goal.pace} />}
-          {formatPercent(pct)}
-        </span>
-      </div>
-      <div className="mt-1.5">
-        <ProgressBar value={pct} />
-      </div>
+      {goal.isLoading ? (
+        <div className="mt-2 space-y-2" aria-label="Carregando progresso">
+          <Skeleton className="h-9 w-32" />
+          <Skeleton className="h-3 w-24" />
+          <Skeleton className="mt-3 h-2 w-full" />
+        </div>
+      ) : (
+        <>
+          <p className="mt-2 text-[28px] font-semibold text-brand">
+            {formatGoalValue(goal.type, goal.realized)}
+          </p>
+          <p className="text-xs text-muted-foreground">de {formatGoalValue(goal.type, goal.target)}</p>
+          <div className="mt-3 flex items-center justify-between text-xs font-medium text-muted-foreground">
+            <span>Progresso</span>
+            <span className="flex items-center gap-1.5">
+              {goal.pace && <PaceBadge pace={goal.pace} />}
+              {formatPercent(pct)}
+            </span>
+          </div>
+          <div className="mt-1.5">
+            <ProgressBar value={pct} />
+          </div>
+        </>
+      )}
     </div>
   )
 }

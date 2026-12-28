@@ -635,7 +635,7 @@ enum, renderizado com `style={{ backgroundColor, color }}` — não usa o compon
   trocar de chip volta o limit para 40, e o "Carregar mais" usa o contador do chip ativo. Antes o filtro era só no cliente e
   itens de pontuação menor (ex.: tarefa de hoje, 70) ficavam além dos 40 carregados.
 - **Limites:** todos em `src/modules/my-day/my-day.config.ts`. Dias sem contato: 3 no geral, 2 em Simulação, Agendamento e
-  Negociação, 1 com urgência imediata. Primeiro contato: 60 minutos de carência. Máximo de 100 itens e 500 leads lidos.
+  Negociação, 1 com urgência imediata. Primeiro contato: 15 minutos de carência. Máximo de 100 itens e 500 leads lidos.
 - **Pontuação** (`my-day.scoring.ts`): a maior entre os motivos, mais os bônus.
 
   | Motivo | Quando | Pontos |
@@ -649,6 +649,11 @@ enum, renderizado com `style={{ backgroundColor, color }}` — não usa o compon
 
   Bônus: `imediato` +20, `um_mes` +10, `tres_meses` +5, etapa avançada +10. Faixas: 85 ou mais é `agora`, 60 a 84 é `hoje`,
   abaixo disso `atencao`. Empate ordena por `interestValue`.
+- **"Sem contato" é uma regra só** (`src/modules/my-day/contact-rule.ts`), usada pelo Meu dia e pelo alerta do Dashboard
+  (`leadsWithoutContact` no `getDashboard`): dias corridos em America/Sao_Paulo desde `lastContactAt` ou, sem contato, desde
+  `createdAt`; entra quem chegou ao limite da etapa (3, ou 2 nas avançadas). Lead criado hoje nunca entra. O dashboard pré-filtra
+  no banco (`staleCandidateWhere`, junto de `openLeadWhere` num `AND`) e confere o limite em memória (`isWithoutContact`). A regra
+  anti-ruído abaixo (tarefa futura) só vale no Meu dia.
 - **Regra anti-ruído:** lead com tarefa pendente de data futura não gera `sem_contato` nem `sem_proxima_tarefa`, de qualquer
   responsável. `urgencia_imediata` e `primeiro_contato` continuam valendo.
 - **Quem entra:** tarefas pendentes do usuário e leads dele, sempre fora de Ganho e Perdido (status ou etapa). Tarefa de lead
@@ -726,6 +731,11 @@ enum, renderizado com `style={{ backgroundColor, color }}` — não usa o compon
 
 ## Etapas do funil — regras atuais
 
+- **Funil do Dashboard:** `getDashboard` devolve em cada `funnelCounts` o `percent` = leads da etapa ÷ leads ativos (`totalLeads`),
+  arredondado, 0 com total zero (`funnelPercent`). A barra usa o mesmo percentual.
+- **Arquivar lead** (`DELETE /leads/:id`): na mesma transação, todas as tarefas pendentes do lead (automáticas e manuais) viram
+  `cancelada` com `completionNotes` "Cancelada automaticamente: o lead foi arquivado"; concluídas não mudam. A resposta traz
+  `cancelledTasks` (acréscimo), mostrado no toast. Não existe restauração de lead, e nada é recriado.
 - **Tela:** `/funil` (Configurações → "Etapas do funil", ícone Columns3), **coordenador ou superior** (`canManageFunnel`, mesma
   regra do `@Roles('coordenador')` das rotas); quem não pode vê "Sem acesso". Também há o botão "Etapas do funil" no cabeçalho
   de `/leads` (só ícone no celular), ao lado de Cadências. Está na lista NetworkOnly do PWA. Código em `src/features/funil`.

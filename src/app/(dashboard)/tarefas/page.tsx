@@ -173,9 +173,13 @@ export default function TarefasPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-[28px] font-semibold text-brand">Tarefas</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {summary ? `${summary.pending} pendentes · ${summary.overdue} vencidas` : 'Carregando...'}
-          </p>
+          {summary ? (
+            <p className="mt-1 text-sm text-muted-foreground">
+              {summary.pending} pendentes · {summary.overdue} vencidas
+            </p>
+          ) : (
+            <Skeleton className="mt-1.5 h-4 w-40" />
+          )}
         </div>
 
         <div className="flex items-center gap-2">

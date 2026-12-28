@@ -9,6 +9,7 @@ export interface GoalSummary {
   scope: GoalScope
   type: string
   pace?: ApiGoalSummary['pace']
+  isLoading?: boolean
 }
 
 export interface RankingEntry {

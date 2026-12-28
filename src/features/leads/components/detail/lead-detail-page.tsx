@@ -53,6 +53,13 @@ const TABS = [
 const tabTriggerClassName =
   'rounded-none border-transparent bg-transparent px-1 py-2.5 text-sm font-medium text-muted-foreground shadow-none after:bg-brand hover:text-muted-foreground data-active:border-transparent data-active:bg-transparent data-active:text-brand data-active:shadow-none'
 
+function archivedLeadToastTitle(cancelledTasks: number) {
+  if (cancelledTasks === 0) return 'Lead arquivado'
+  return cancelledTasks === 1
+    ? 'Lead arquivado. 1 tarefa pendente foi cancelada.'
+    : `Lead arquivado. ${cancelledTasks} tarefas pendentes foram canceladas.`
+}
+
 export function LeadDetailPage({ lead, apiLead }: { lead: Lead; apiLead: ApiLead }) {
   const router = useRouter()
   const queryClient = useQueryClient()
@@ -152,9 +159,10 @@ export function LeadDetailPage({ lead, apiLead }: { lead: Lead; apiLead: ApiLead
 
   const archiveLead = useMutation({
     mutationFn: () => leadsService.archive(lead.id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['leads'] })
-      toast.add({ title: 'Lead arquivado', type: 'success' })
+    onSuccess: ({ cancelledTasks = 0 }) => {
+      // As pendentes do lead foram canceladas: some de /tarefas, Meu dia, Dashboard e leads
+      invalidateMyDayQueries(queryClient, lead.id)
+      toast.add({ title: archivedLeadToastTitle(cancelledTasks), type: 'success' })
       router.push('/leads')
     },
     onError: () => {

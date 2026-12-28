@@ -84,7 +84,8 @@ export default function RelatoriosPage() {
     },
   })
 
-  const { data: salesByDevelopment, isLoading: isDevelopmentLoading } = useQuery({
+  // isPending (não isLoading): enquanto espera os imóveis a consulta fica desligada e isLoading seria false
+  const { data: salesByDevelopment, isPending: isDevelopmentLoading } = useQuery({
     queryKey: ['reports-sales-by-property', startDate, endDate],
     queryFn: async () => {
       const raw = (await reportsService.getSalesByProperty(startDate, endDate)) as ApiRawGroupBySale[]
@@ -114,7 +115,8 @@ export default function RelatoriosPage() {
     queryFn: () => teamsService.findAll() as Promise<ApiTeam[]>,
   })
 
-  const { data: salesByTeam, isLoading: isTeamLoading } = useQuery({
+  // isPending: idem, esperando as equipes
+  const { data: salesByTeam, isPending: isTeamLoading } = useQuery({
     queryKey: ['reports-sales-by-team', startDate, endDate],
     queryFn: async () => {
       const raw = (await reportsService.getSalesByTeam(startDate, endDate)) as ApiRawGroupBySale[]

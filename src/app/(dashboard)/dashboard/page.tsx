@@ -36,7 +36,8 @@ interface DashboardData {
   pendingTasks: number
   monthlyVgv: number | string
   monthlySalesCount: number
-  funnelCounts: { funnelStageId: string | null; _count: { id: number } }[]
+  // percent: leads da etapa ÷ leads ativos, calculado na API
+  funnelCounts: { funnelStageId: string | null; _count: { id: number }; percent?: number }[]
 }
 
 interface TaskSummary {
@@ -221,7 +222,7 @@ export default function DashboardPage() {
 
   const alerts = [
     dashboard && dashboard.leadsWithoutContact > 0
-      ? `${dashboard.leadsWithoutContact} lead${dashboard.leadsWithoutContact > 1 ? 's' : ''} sem contato há mais de 3 dias`
+      ? `${dashboard.leadsWithoutContact} lead${dashboard.leadsWithoutContact > 1 ? 's' : ''} sem contato no prazo (3 dias, ou 2 em Simulação, Agendamento e Negociação)`
       : null,
     dashboard && dashboard.overdueTasks > 0
       ? `${dashboard.overdueTasks} tarefa${dashboard.overdueTasks > 1 ? 's' : ''} vencida${dashboard.overdueTasks > 1 ? 's' : ''}`
@@ -241,11 +242,14 @@ export default function DashboardPage() {
   const funnelByStage = (stages ?? [])
     .slice()
     .sort((a, b) => a.orderIndex - b.orderIndex)
-    .map((stage) => ({
-      stage,
-      count: dashboard?.funnelCounts.find((f) => f.funnelStageId === stage.id)?._count.id ?? 0,
-    }))
-  const maxFunnelCount = Math.max(1, ...funnelByStage.map((f) => f.count))
+    .map((stage) => {
+      const entry = dashboard?.funnelCounts.find((f) => f.funnelStageId === stage.id)
+      const count = entry?._count.id ?? 0
+      const total = dashboard?.totalLeads ?? 0
+      // Percentual do total de leads ativos (o mesmo número desenha a barra)
+      const pct = entry?.percent ?? (total > 0 ? Math.round((count / total) * 100) : 0)
+      return { stage, count, pct }
+    })
 
   // O endpoint inclui quem não vendeu; o dashboard mostra só o pódio do período
   const rankingWithSales = (ranking ?? []).filter((entry) => entry.units > 0)
@@ -323,13 +327,12 @@ export default function DashboardPage() {
           <h2 className="text-[20px] font-semibold text-brand">Funil de vendas</h2>
 
           <div className="mt-5 space-y-3">
-            {!stages ? (
+            {!stages || isDashboardLoading ? (
               Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-8 w-full" />)
             ) : funnelByStage.length === 0 ? (
               <p className="text-sm text-muted-foreground">Nenhuma etapa de funil cadastrada.</p>
             ) : (
-              funnelByStage.map(({ stage, count }) => {
-                const pct = Math.round((count / maxFunnelCount) * 100)
+              funnelByStage.map(({ stage, count, pct }) => {
                 return (
                   <div key={stage.id}>
                     <div className="flex items-center justify-between text-sm">

@@ -118,6 +118,8 @@ export default function MetasPage() {
       scope: goalScope(goal),
       type: goal.type,
       pace: goalSummary?.pace,
+      // Sem o resumo ainda: o cartão mostra skeleton em vez de "R$ 0" / 0%
+      isLoading: !goalSummary,
     }
   })
 

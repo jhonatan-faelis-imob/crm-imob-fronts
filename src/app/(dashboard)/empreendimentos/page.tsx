@@ -73,6 +73,8 @@ function EmpreendimentosContent() {
 
   function invalidateProperties() {
     queryClient.invalidateQueries({ queryKey: ['properties'] })
+    // O detalhe do lead mostra os imóveis vinculados (título, código, preço) dentro de ['lead', id]
+    queryClient.invalidateQueries({ queryKey: ['lead'] })
   }
 
   const createProperty = useMutation({
