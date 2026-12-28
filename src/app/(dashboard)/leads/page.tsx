@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { Columns3, List, Plus, SquareKanban, Workflow } from 'lucide-react'
 import Link from 'next/link'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
@@ -21,6 +21,7 @@ import { useSimulationDraftStore } from '@/features/simulador/simulation-draft-s
 import {
   buildLeadsQueryParams,
   mapApiLeadToLead,
+  parseCurrency,
   mapFormValuesToCreateLeadDto,
   type ApiFunnelStage,
   type ApiLead,
@@ -28,11 +29,22 @@ import {
 import type { LeadFormValues } from '@/features/leads/lead-form/schema'
 import { leadsService } from '@/services/leads.service'
 import { funnelStagesService } from '@/services/funnel-stages.service'
+import { propertiesService } from '@/services/properties.service'
+import type { ApiProperty } from '@/features/empreendimentos/api'
+import { useDebouncedValue } from '@/lib/use-debounced-value'
 import { usersService } from '@/services/users.service'
 import { useHydrated } from '@/lib/use-hydrated'
 import { useAuthStore } from '@/store/auth.store'
 
 type ViewMode = 'kanban' | 'list'
+
+const RANGE_DEBOUNCE_MS = 500
+
+// Digitando o valor, espera 500 ms para consultar; apagar o campo (ou "Limpar filtros") vale na hora
+function useDebouncedCurrency(value: string) {
+  const debounced = useDebouncedValue(value, RANGE_DEBOUNCE_MS)
+  return parseCurrency(value) === undefined ? '' : debounced
+}
 
 interface ApiUser {
   id: string
@@ -78,12 +90,23 @@ export default function LeadsPage() {
   })
   const brokerOptions = (brokers ?? []).filter((user) => user.role !== 'administrativo')
 
-  const queryParams = buildLeadsQueryParams(filters, stages ?? [])
+  // Imóveis ativos da organização (o backend já filtra active), mesma chave da tela de empreendimentos
+  const { data: propertiesData, isLoading: propertiesLoading } = useQuery<{ data: ApiProperty[] }>({
+    queryKey: ['properties', { limit: '100' }],
+    queryFn: () => propertiesService.findAll({ limit: '100' }),
+  })
+  const propertyOptions = (propertiesData?.data ?? []).map(({ id, title, code, kind }) => ({ id, title, code, kind }))
+
+  const minInterestValue = useDebouncedCurrency(filters.minInterestValue)
+  const maxInterestValue = useDebouncedCurrency(filters.maxInterestValue)
+  const queryParams = buildLeadsQueryParams({ ...filters, minInterestValue, maxInterestValue }, stages ?? [])
 
   const { data: leadsData, isLoading } = useQuery<{ data: ApiLead[] }>({
     queryKey: ['leads', queryParams],
     queryFn: () => leadsService.findAll({ ...queryParams, limit: '100' }),
     enabled: stages !== undefined,
+    // Trocar filtro mantém o quadro na tela até a resposta nova (sem piscar o skeleton)
+    placeholderData: keepPreviousData,
   })
 
   const createLead = useMutation({
@@ -190,7 +213,13 @@ export default function LeadsPage() {
 
       <PendingSalesBanner />
 
-      <FiltersBar filters={filters} onChange={setFilters} brokers={brokerOptions} />
+      <FiltersBar
+        filters={filters}
+        onChange={setFilters}
+        brokers={brokerOptions}
+        properties={propertyOptions}
+        propertiesLoading={propertiesLoading}
+      />
 
       {isLoading ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

@@ -1,6 +1,6 @@
 import type { Lead, LeadDocsSummary, LeadStatus, LeadTag } from '@/types'
 import type { ApiInteraction, ApiLeadProperty } from './components/detail/api'
-import type { LeadFilters } from './filters-bar'
+import type { LeadFilters } from './lead-filters'
 import type { LeadFormValues } from './lead-form/schema'
 
 export interface ApiFunnelStage {
@@ -132,6 +132,16 @@ export function buildLeadsQueryParams(
   if (filters.search) params.search = filters.search
   if (filters.source !== 'todos') params.source = filters.source
   if (filters.brokerId !== 'todos') params.ownerId = filters.brokerId
+
+  // Faixa de valor em números (a máscara fica só na tela). Com qualquer limite, o backend tira quem não tem valor
+  const min = parseCurrency(filters.minInterestValue)
+  const max = parseCurrency(filters.maxInterestValue)
+  if (min !== undefined) params.minInterestValue = String(min)
+  if (max !== undefined) params.maxInterestValue = String(max)
+
+  if (filters.property === 'com_imovel') params.hasProperty = 'true'
+  else if (filters.property === 'sem_imovel') params.hasProperty = 'false'
+  else if (filters.property !== 'todos') params.propertyId = filters.property
 
   if (filters.status !== 'todos') {
     if (filters.status === 'novo' || filters.status === 'ganho' || filters.status === 'perdido') {

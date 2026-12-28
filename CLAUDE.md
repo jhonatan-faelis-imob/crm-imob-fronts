@@ -1054,6 +1054,14 @@ enum, renderizado com `style={{ backgroundColor, color }}` — não usa o compon
   Visibilidade, etapa, origem, responsável, equipe, urgência e a busca vão cada um num item do `AND` (um filtro não
   sobrescreve a visibilidade do corretor ou do coordenador). Seletor de proprietário e painel de compartilhar usam essa
   busca; o seletor de lead da nova tarefa filtra os leads carregados com o espelho `features/leads/lead-search.ts`.
+- **Filtros de valor e empreendimento** (`GET /leads`): `minInterestValue`/`maxInterestValue` (números ≥ 0, limites inclusivos;
+  com qualquer um, lead sem `interestValue` fica de fora), `propertyId` (UUID, vínculo em `lead_properties`) e
+  `hasProperty=true|false` (algum vínculo / nenhum). Cada um é um item do mesmo `AND`. No front (`features/leads/lead-filters.ts`,
+  `filters-bar.tsx`, `property-filter-select.tsx`): "De/Até" com a `currencyMask` do cadastro e debounce de 500 ms (apagar vale na
+  hora), select buscável de imóveis ativos com "Qualquer um", "Com imóvel vinculado" e "Sem imóvel vinculado" no topo, aviso
+  "Leads sem valor de interesse preenchido não aparecem nesta busca." com faixa preenchida. No celular (< `sm`) os filtros ficam
+  num Sheet inferior ("Filtros" + selo com `countActiveFilters`; a busca fica fora). O VGV das colunas do Kanban soma os leads
+  filtrados (até 100 por consulta).
 - **Origens de lead:** lista única `LEAD_SOURCES` no backend (`src/modules/leads/lead-sources.ts`, usada no `@IsIn` do DTO) e
   espelho no front (`src/features/leads/sources.ts`, com ícone e cor), lido por formulário, filtros, cartão, lista, detalhe e
   gráfico de Relatórios. Novas: google_ads, meta_ads, zap_imoveis, vivareal, olx, chaves_na_mao. Origem desconhecida aparece com
